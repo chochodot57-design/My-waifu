@@ -82,18 +82,25 @@
     }
 
     .char-wrapper {
-      width: 210px;
-      height: 240px;
+      width: 220px;
+      height: 250px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       animation: floatIdle 2.8s ease-in-out infinite;
-      transition: transform 0.16s ease;
+      transition: opacity 0.25s ease, transform 0.16s ease;
     }
 
     .char-wrapper.bounce {
       animation: tapBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .char-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
     }
 
     @keyframes floatIdle {
@@ -118,13 +125,6 @@
       100% {
         transform: scale(1, 1) translateY(0);
       }
-    }
-
-    .char-svg {
-      width: 195px;
-      height: 225px;
-      overflow: visible;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
     }
 
     .hair-controls {
@@ -249,10 +249,10 @@
     }
 
     const HAIR_STYLES = [
-      { id: "bob_pink", label: "Bob Pink", color: "#ff6b9d", shade: "#d9487b", style: "bob" },
-      { id: "long_blue", label: "Panjang Biru", color: "#4ea8de", shade: "#2b7ab0", style: "long" },
-      { id: "twin_gold", label: "Kuncir Emas", color: "#f6bd60", shade: "#d4942a", style: "twintail" },
-      { id: "short_violet", label: "Pendek Ungu", color: "#9b5de5", shade: "#7238bd", style: "short" }
+      { id: "bob_pink", label: "Bob Pink", imgSrc: "bob_pink.png" },
+      { id: "long_blue", label: "Panjang Biru", imgSrc: "long_blue.png" },
+      { id: "twin_gold", label: "Kuncir Emas", imgSrc: "twin_gold.png" },
+      { id: "short_violet", label: "Pendek Ungu", imgSrc: "short_violet.png" }
     ];
 
     const DIALOGUES = [
@@ -279,54 +279,12 @@
       return HAIR_STYLES.find((h) => h.id === currentHairId) || HAIR_STYLES[0];
     }
 
-    function renderHairLayer(hair) {
-      if (hair.style === "long") {
-        return `
-          <path d="M46 58 C36 95, 36 142, 46 172 L154 172 C164 142, 164 95, 154 58 C144 26, 56 26, 46 58 Z" fill="${hair.shade}" />
-          <path d="M52 56 C62 28, 138 28, 148 56 C132 46, 114 44, 100 54 C86 44, 68 46, 52 56 Z" fill="${hair.color}" />
-        `;
-      }
-      if (hair.style === "twintail") {
-        return `
-          <path d="M50 54 C20 58, 14 106, 28 144 C36 122, 42 96, 54 74 Z" fill="${hair.color}" />
-          <path d="M150 54 C180 58, 186 106, 172 144 C164 122, 158 96, 146 74 Z" fill="${hair.color}" />
-          <path d="M52 56 C62 28, 138 28, 148 56 C132 46, 114 44, 100 54 C86 44, 68 46, 52 56 Z" fill="${hair.color}" />
-          <circle cx="46" cy="58" r="7" fill="${hair.shade}" />
-          <circle cx="154" cy="58" r="7" fill="${hair.shade}" />
-        `;
-      }
-      if (hair.style === "short") {
-        return `
-          <path d="M50 62 C48 32, 152 32, 150 62 C152 84, 146 98, 140 104 L136 68 C122 54, 78 54, 64 68 L60 104 C54 98, 48 84, 50 62 Z" fill="${hair.color}" />
-        `;
-      }
+    function renderCharacterImage(hair) {
       return `
-        <path d="M48 60 C46 92, 48 114, 60 120 L64 72 C80 56, 120 56, 136 72 L140 120 C152 114, 154 92, 152 60 C146 28, 54 28, 48 60 Z" fill="${hair.color}" />
-        <path d="M56 58 C74 44, 92 48, 100 62 C108 48, 126 44, 144 58 C134 34, 66 34, 56 58 Z" fill="${hair.shade}" />
-      `;
-    }
-
-    function renderCharacterSvg(hair) {
-      return `
-        <svg class="char-svg" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
-          ${renderHairLayer(hair)}
-          <!-- Leher & Baju -->
-          <rect x="88" y="114" width="24" height="22" rx="8" fill="#ffd9c4" />
-          <path d="M56 154 C56 134, 144 134, 144 154 L154 214 L46 214 Z" fill="#2b3a67" />
-          <path d="M84 136 L100 156 L116 136" fill="none" stroke="#ff8fab" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-          <!-- Wajah -->
-          <ellipse cx="100" cy="84" rx="40" ry="38" fill="#ffe5d6" />
-          <!-- Pipi -->
-          <ellipse cx="72" cy="94" rx="7" ry="4.5" fill="#ff8fab" opacity="0.55" />
-          <ellipse cx="128" cy="94" rx="7" ry="4.5" fill="#ff8fab" opacity="0.55" />
-          <!-- Mata -->
-          <ellipse cx="81" cy="83" rx="6.5" ry="8.5" fill="#1e293b" />
-          <circle cx="79" cy="80" r="2.4" fill="#ffffff" />
-          <ellipse cx="119" cy="83" rx="6.5" ry="8.5" fill="#1e293b" />
-          <circle cx="117" cy="80" r="2.4" fill="#ffffff" />
-          <!-- Senyum -->
-          <path d="M92 99 Q100 107 108 99" fill="none" stroke="#c94a6a" stroke-width="3" stroke-linecap="round" />
-        </svg>
+        <img
+          src="${hair.imgSrc}"
+          alt="Karakter ${hair.label}"
+        />
       `;
     }
 
@@ -356,7 +314,7 @@
         <p class="room-subtitle">Sentuh karakter untuk menyapanya!</p>
         <div class="speech-bubble" id="speechBubble">${currentDialogue}</div>
         <div class="char-wrapper" id="charWrapper" onclick="tapCharacter()">
-          ${renderCharacterSvg(hair)}
+          ${renderCharacterImage(hair)}
         </div>
         <div class="hair-controls">${buttonsHtml}</div>
       `;
@@ -393,11 +351,18 @@
       if (tg && tg.HapticFeedback) {
         tg.HapticFeedback.selectionChanged();
       }
-      renderStage();
+
       currentDialogue = `Ganti ke gaya ${getHair().label}!`;
-      const bubble = document.getElementById("speechBubble");
-      if (bubble) {
-        bubble.textContent = currentDialogue;
+      const wrapper = document.getElementById("charWrapper");
+      if (wrapper) {
+        wrapper.style.opacity = "0";
+        setTimeout(() => {
+          renderStage();
+          const nextWrapper = document.getElementById("charWrapper");
+          if (nextWrapper) nextWrapper.style.opacity = "1";
+        }, 200);
+      } else {
+        renderStage();
       }
     }
 
