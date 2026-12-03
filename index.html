@@ -1,319 +1,415 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Game Eksplorasi Ruangan</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>My Waifu Room</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
+    :root {
+      --bg-main: #0c1324;
+      --bg-card: #162038;
+      --accent: #ff5b8e;
+      --accent-soft: rgba(255, 91, 142, 0.18);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
     * {
       box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: sans-serif;
       -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      background-color: #000000;
-      color: #ffffff;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    #screen {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 20px;
-      text-align: center;
-      background-size: cover;
-      background-position: center;
-      transition: background-color 0.3s ease;
-      position: relative;
-      overflow-y: auto;
-    }
-
-    #screen.kamar {
-      justify-content: flex-start;
-      padding-top: 16px;
-      padding-bottom: 16px;
-    }
-
-    #room-title {
-      font-size: 26px;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 2px;
-      z-index: 10;
-    }
-
-    #room-desc {
-      font-size: 15px;
-      color: #cccccc;
-      max-width: 90%;
-      line-height: 1.5;
-      z-index: 10;
-    }
-
-    /* Wadah Karakter & Gelembung Dialog */
-    #character-wrapper {
-      display: none;
-      position: relative;
-      margin-top: 14px;
-      flex-direction: column;
-      align-items: center;
-      z-index: 5;
-      cursor: pointer;
-    }
-
-    #screen.kamar #character-wrapper {
-      display: flex;
-    }
-
-    /* Gelembung Dialog saat Karakter Disentuh */
-    #speech-bubble {
-      background-color: rgba(255, 255, 255, 0.92);
-      color: #111111;
-      padding: 8px 16px;
-      border-radius: 16px;
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-      opacity: 0;
-      transform: translateY(8px);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      pointer-events: none;
-    }
-
-    #speech-bubble.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    /* Gambar Karakter + Animasi Bernapas Pelan */
-    #waifu-visual {
-      width: auto;
-      max-width: 92%;
-      height: 46vh;
-      max-height: 400px;
-      object-fit: cover;
-      border-radius: 14px;
-      animation: bernapasPelan 3.5s ease-in-out infinite;
-      transform-origin: bottom center;
       user-select: none;
     }
 
-    /* Animasi saat Karakter Disentuh */
-    #waifu-visual.sentuh-gerak {
-      animation: reaksiSentuh 0.55s cubic-bezier(0.28, 0.84, 0.42, 1);
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
     }
 
-    @keyframes bernapasPelan {
-      0%, 100% { transform: scaleY(1) translateY(0); }
-      50% { transform: scaleY(1.018) translateY(-2px); }
-    }
-
-    @keyframes reaksiSentuh {
-      0%   { transform: scale(1, 1) rotate(0deg); }
-      25%  { transform: scale(1.04, 0.94) rotate(-2deg); }
-      50%  { transform: scale(0.96, 1.05) rotate(2deg) translateY(-8px); }
-      75%  { transform: scale(1.02, 0.98) rotate(-1deg); }
-      100% { transform: scale(1, 1) rotate(0deg); }
-    }
-
-    #nav-bar {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      padding: 15px 10px 25px 10px;
-      background-color: #0a0a0a;
-      border-top: 1px solid #222222;
-      z-index: 100;
-    }
-
-    .nav-item {
+    .stage {
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
-      cursor: pointer;
-    }
-
-    .nav-label {
-      color: #e64c4c;
-      font-size: 12px;
-      margin-bottom: 6px;
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .nav-box {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border: 4px solid #e64c4c;
-      background-color: transparent;
-      display: flex;
       justify-content: center;
+      padding: 20px 16px 96px;
+      text-align: center;
+      position: relative;
+    }
+
+    .room-title {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .room-subtitle {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .speech-bubble {
+      min-height: 44px;
+      max-width: 340px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 14px;
+      line-height: 1.4;
+      display: flex;
       align-items: center;
-      font-size: 22px;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      transition: transform 0.2s ease;
+    }
+
+    .speech-bubble.pop {
+      transform: scale(1.04);
+    }
+
+    .char-wrapper {
+      width: 210px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: floatIdle 2.8s ease-in-out infinite;
+      transition: transform 0.16s ease;
+    }
+
+    .char-wrapper.bounce {
+      animation: tapBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatIdle {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes tapBounce {
+      0% {
+        transform: scale(1, 1) translateY(0);
+      }
+      35% {
+        transform: scale(1.08, 0.92) translateY(4px);
+      }
+      70% {
+        transform: scale(0.96, 1.05) translateY(-14px);
+      }
+      100% {
+        transform: scale(1, 1) translateY(0);
+      }
+    }
+
+    .char-svg {
+      width: 195px;
+      height: 225px;
+      overflow: visible;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+    }
+
+    .hair-controls {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      max-width: 360px;
+    }
+
+    .hair-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .hair-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 4px 14px var(--accent-soft);
+    }
+
+    .room-info-card {
+      max-width: 340px;
+      padding: 18px;
+      border-radius: 16px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .nav-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(14, 21, 38, 0.96);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--text-main);
+      background: var(--accent-soft);
+      border-color: rgba(255, 91, 142, 0.55);
+    }
+
+    .nav-icon {
+      width: 34px;
+      height: 28px;
       border-radius: 8px;
-      transition: transform 0.1s, background-color 0.2s;
-    }
-
-    .nav-item:active .nav-box {
-      transform: scale(0.92);
-    }
-
-    .nav-item.active .nav-box {
-      background-color: rgba(230, 76, 76, 0.3);
+      background: rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
     }
   </style>
 </head>
 <body>
+  <main class="stage" id="stage"></main>
 
-  <div id="screen" class="ruang_tamu">
-    <h1 id="room-title">RUANG TAMU</h1>
-    <p id="room-desc">Kamu berada di ruang tamu. Pilih kotak di bawah untuk berpindah ruangan.</p>
-    
-    <div id="character-wrapper" onclick="sentuhKarakter()">
-      <div id="speech-bubble">Halo! Sudah pulang?</div>
-      <img id="waifu-visual" src="" alt="Karakter di Kamar Tidur">
-    </div>
-  </div>
-
-  <div id="nav-bar">
-    <div class="nav-item" onclick="pindahRuangan('dapur', this)">
-      <span class="nav-label">dapur</span>
-      <div class="nav-box">🍳</div>
-    </div>
-
-    <div class="nav-item" onclick="pindahRuangan('kamar', this)">
-      <span class="nav-label">kamar</span>
-      <div class="nav-box">🛏️</div>
-    </div>
-
-    <div class="nav-item active" onclick="pindahRuangan('ruang_tamu', this)">
-      <span class="nav-label">ruang tamu</span>
-      <div class="nav-box">🛋️</div>
-    </div>
-
-    <div class="nav-item" onclick="pindahRuangan('lantai2', this)">
-      <span class="nav-label">lantai2</span>
-      <div class="nav-box">🪜</div>
-    </div>
-
-    <div class="nav-item" onclick="pindahRuangan('peta', this)">
-      <span class="nav-label">peta</span>
-      <div class="nav-box">🗺️</div>
-    </div>
-  </div>
+  <nav class="nav-bar" aria-label="Navigasi Ruangan">
+    <button class="nav-btn" data-room="dapur" onclick="setRoom('dapur')">
+      <span class="nav-icon">🍳</span>
+      <span>dapur</span>
+    </button>
+    <button class="nav-btn active" data-room="kamar" onclick="setRoom('kamar')">
+      <span class="nav-icon">🛏️</span>
+      <span>kamar</span>
+    </button>
+    <button class="nav-btn" data-room="ruang tamu" onclick="setRoom('ruang tamu')">
+      <span class="nav-icon">🛋️</span>
+      <span>ruang tamu</span>
+    </button>
+    <button class="nav-btn" data-room="lantai2" onclick="setRoom('lantai2')">
+      <span class="nav-icon">🪜</span>
+      <span>lantai2</span>
+    </button>
+    <button class="nav-btn" data-room="peta" onclick="setRoom('peta')">
+      <span class="nav-icon">🗺️</span>
+      <span>peta</span>
+    </button>
+  </nav>
 
   <script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
 
-    // Pastikan file gambar ini berada di folder yang sama dengan index.html
-    const gambarKamar = "waifu-kamar.jpg";
-
-    // Daftar ucapan acak saat karakter disentuh
-    const daftarDialog = [
-      "Eh? Kamu baru masuk ya~",
-      "Hari ini capek nggak? Sini istirahat.",
-      "Lampu kamarnya pas kan segini?",
-      "Hehe, geli tau disentuh terus!",
-      "Mau ngobrol sebentar di sini?"
+    const HAIR_STYLES = [
+      { id: "bob_pink", label: "Bob Pink", color: "#ff6b9d", shade: "#d9487b", style: "bob" },
+      { id: "long_blue", label: "Panjang Biru", color: "#4ea8de", shade: "#2b7ab0", style: "long" },
+      { id: "twin_gold", label: "Kuncir Emas", color: "#f6bd60", shade: "#d4942a", style: "twintail" },
+      { id: "short_violet", label: "Pendek Ungu", color: "#9b5de5", shade: "#7238bd", style: "short" }
     ];
 
-    let timerDialog = null;
+    const DIALOGUES = [
+      "Halo! Kamu nyentuh aku ya?",
+      "Gaya rambutku cocok nggak?",
+      "Jangan lupa istirahat sebentar ya~",
+      "Mau jalan ke ruangan lain?",
+      "Hehe, sentuh lagi dong!"
+    ];
 
-    const dataRuangan = {
-      dapur: {
-        judul: "DAPUR",
-        deskripsi: "Kamu masuk ke dapur. Tercium aroma masakan hangat di atas kompor.",
-        warna: "#1f1209",
-        tampilkanGambar: false
-      },
-      kamar: {
-        judul: "KAMAR TIDUR",
-        deskripsi: "Sentuh karakter untuk menyapanya!",
-        warna: "#0d1326",
-        tampilkanGambar: true
-      },
-      ruang_tamu: {
-        judul: "RUANG TAMU",
-        deskripsi: "Kamu berada di ruang tamu. Pilih kotak di bawah untuk berpindah ruangan.",
-        warna: "#141414",
-        tampilkanGambar: false
-      },
-      lantai2: {
-        judul: "LANTAI 2",
-        deskripsi: "Kamu naik tangga menuju lantai 2. Terdapat lorong panjang dan balkon.",
-        warna: "#1b0e24",
-        tampilkanGambar: false
-      },
-      peta: {
-        judul: "PETA RUMAH",
-        deskripsi: "Menampilkan denah seluruh ruangan di rumah ini.",
-        warna: "#0a2118",
-        tampilkanGambar: false
-      }
+    const ROOM_TEXT = {
+      dapur: "Aroma sarapan hangat tercium di dapur. Coba balik ke kamar untuk menyapa karakter!",
+      "ruang tamu": "Sofa empuk menanti di ruang tamu. Kembali ke kamar untuk berinteraksi dengan karakter.",
+      lantai2: "Angin sepoi-sepoi terasa di lantai 2. Karakter sedang menunggu di kamar.",
+      peta: "Peta rumah: Dapur • Kamar • Ruang Tamu • Lantai 2."
     };
 
-    function pindahRuangan(namaRuangan, elemenTombol) {
-      const ruangan = dataRuangan[namaRuangan];
-      const screenDiv = document.getElementById("screen");
-      const waifuImg = document.getElementById("waifu-visual");
+    const STORAGE_KEY = "my_waifu_hair_v1";
+    let currentRoom = "kamar";
+    let currentHairId = localStorage.getItem(STORAGE_KEY) || HAIR_STYLES[0].id;
+    let currentDialogue = "Sentuh karakter untuk menyapanya!";
 
-      screenDiv.className = namaRuangan;
-      document.getElementById("room-title").innerText = ruangan.judul;
-      document.getElementById("room-desc").innerText = ruangan.deskripsi;
-      screenDiv.style.backgroundColor = ruangan.warna;
+    function getHair() {
+      return HAIR_STYLES.find((h) => h.id === currentHairId) || HAIR_STYLES[0];
+    }
 
-      if (ruangan.tampilkanGambar) {
-        waifuImg.src = gambarKamar;
-      } else {
-        waifuImg.removeAttribute("src");
-        document.getElementById("speech-bubble").classList.remove("show");
+    function renderHairLayer(hair) {
+      if (hair.style === "long") {
+        return `
+          <path d="M46 58 C36 95, 36 142, 46 172 L154 172 C164 142, 164 95, 154 58 C144 26, 56 26, 46 58 Z" fill="${hair.shade}" />
+          <path d="M52 56 C62 28, 138 28, 148 56 C132 46, 114 44, 100 54 C86 44, 68 46, 52 56 Z" fill="${hair.color}" />
+        `;
+      }
+      if (hair.style === "twintail") {
+        return `
+          <path d="M50 54 C20 58, 14 106, 28 144 C36 122, 42 96, 54 74 Z" fill="${hair.color}" />
+          <path d="M150 54 C180 58, 186 106, 172 144 C164 122, 158 96, 146 74 Z" fill="${hair.color}" />
+          <path d="M52 56 C62 28, 138 28, 148 56 C132 46, 114 44, 100 54 C86 44, 68 46, 52 56 Z" fill="${hair.color}" />
+          <circle cx="46" cy="58" r="7" fill="${hair.shade}" />
+          <circle cx="154" cy="58" r="7" fill="${hair.shade}" />
+        `;
+      }
+      if (hair.style === "short") {
+        return `
+          <path d="M50 62 C48 32, 152 32, 150 62 C152 84, 146 98, 140 104 L136 68 C122 54, 78 54, 64 68 L60 104 C54 98, 48 84, 50 62 Z" fill="${hair.color}" />
+        `;
+      }
+      return `
+        <path d="M48 60 C46 92, 48 114, 60 120 L64 72 C80 56, 120 56, 136 72 L140 120 C152 114, 154 92, 152 60 C146 28, 54 28, 48 60 Z" fill="${hair.color}" />
+        <path d="M56 58 C74 44, 92 48, 100 62 C108 48, 126 44, 144 58 C134 34, 66 34, 56 58 Z" fill="${hair.shade}" />
+      `;
+    }
+
+    function renderCharacterSvg(hair) {
+      return `
+        <svg class="char-svg" viewBox="0 0 200 230" xmlns="http://www.w3.org/2000/svg">
+          ${renderHairLayer(hair)}
+          <!-- Leher & Baju -->
+          <rect x="88" y="114" width="24" height="22" rx="8" fill="#ffd9c4" />
+          <path d="M56 154 C56 134, 144 134, 144 154 L154 214 L46 214 Z" fill="#2b3a67" />
+          <path d="M84 136 L100 156 L116 136" fill="none" stroke="#ff8fab" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Wajah -->
+          <ellipse cx="100" cy="84" rx="40" ry="38" fill="#ffe5d6" />
+          <!-- Pipi -->
+          <ellipse cx="72" cy="94" rx="7" ry="4.5" fill="#ff8fab" opacity="0.55" />
+          <ellipse cx="128" cy="94" rx="7" ry="4.5" fill="#ff8fab" opacity="0.55" />
+          <!-- Mata -->
+          <ellipse cx="81" cy="83" rx="6.5" ry="8.5" fill="#1e293b" />
+          <circle cx="79" cy="80" r="2.4" fill="#ffffff" />
+          <ellipse cx="119" cy="83" rx="6.5" ry="8.5" fill="#1e293b" />
+          <circle cx="117" cy="80" r="2.4" fill="#ffffff" />
+          <!-- Senyum -->
+          <path d="M92 99 Q100 107 108 99" fill="none" stroke="#c94a6a" stroke-width="3" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    function renderStage() {
+      const stage = document.getElementById("stage");
+      if (currentRoom !== "kamar") {
+        stage.innerHTML = `
+          <h1 class="room-title">${currentRoom}</h1>
+          <p class="room-subtitle">Eksplorasi ruangan</p>
+          <div class="room-info-card">${ROOM_TEXT[currentRoom] || ""}</div>
+        `;
+        return;
       }
 
-      document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
-      elemenTombol.classList.add("active");
+      const hair = getHair();
+      const buttonsHtml = HAIR_STYLES.map(
+        (item) => `
+          <button
+            class="hair-btn ${item.id === currentHairId ? "active" : ""}"
+            onclick="changeHair('${item.id}')"
+          >${item.label}</button>
+        `
+      ).join("");
 
-      if (tg.HapticFeedback) {
+      stage.innerHTML = `
+        <h1 class="room-title">KAMAR TIDUR</h1>
+        <p class="room-subtitle">Sentuh karakter untuk menyapanya!</p>
+        <div class="speech-bubble" id="speechBubble">${currentDialogue}</div>
+        <div class="char-wrapper" id="charWrapper" onclick="tapCharacter()">
+          ${renderCharacterSvg(hair)}
+        </div>
+        <div class="hair-controls">${buttonsHtml}</div>
+      `;
+    }
+
+    function tapCharacter() {
+      const idx = Math.floor(Math.random() * DIALOGUES.length);
+      currentDialogue = DIALOGUES[idx];
+
+      if (tg && tg.HapticFeedback) {
         tg.HapticFeedback.impactOccurred("light");
       }
-    }
 
-    function sentuhKarakter() {
-      const waifuImg = document.getElementById("waifu-visual");
-      const bubble = document.getElementById("speech-bubble");
+      const bubble = document.getElementById("speechBubble");
+      const wrapper = document.getElementById("charWrapper");
 
-      // Ulangi animasi gerak setiap kali disentuh
-      waifuImg.classList.remove("sentuh-gerak");
-      void waifuImg.offsetWidth;
-      waifuImg.classList.add("sentuh-gerak");
+      if (bubble) {
+        bubble.textContent = currentDialogue;
+        bubble.classList.remove("pop");
+        void bubble.offsetWidth;
+        bubble.classList.add("pop");
+      }
 
-      // Pilih dialog acak
-      const teksAcak = daftarDialog[Math.floor(Math.random() * daftarDialog.length)];
-      bubble.innerText = teksAcak;
-      bubble.classList.add("show");
-
-      // Sembunyikan balon dialog otomatis setelah 2,5 detik
-      clearTimeout(timerDialog);
-      timerDialog = setTimeout(() => {
-        bubble.classList.remove("show");
-      }, 2500);
-
-      // Efek getaran sedang di Telegram saat menyentuh karakter
-      if (tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred("medium");
+      if (wrapper) {
+        wrapper.classList.remove("bounce");
+        void wrapper.offsetWidth;
+        wrapper.classList.add("bounce");
       }
     }
+
+    function changeHair(hairId) {
+      currentHairId = hairId;
+      localStorage.setItem(STORAGE_KEY, hairId);
+      if (tg && tg.HapticFeedback) {
+        tg.HapticFeedback.selectionChanged();
+      }
+      renderStage();
+      currentDialogue = `Ganti ke gaya ${getHair().label}!`;
+      const bubble = document.getElementById("speechBubble");
+      if (bubble) {
+        bubble.textContent = currentDialogue;
+      }
+    }
+
+    function setRoom(roomName) {
+      currentRoom = roomName;
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.room === roomName);
+      });
+      renderStage();
+    }
+
+    renderStage();
   </script>
 </body>
 </html>
