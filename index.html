@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Game Eksplorasi Ruangan</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+      background-size: cover;
+      background-position: center;
+      transition: background-color 0.3s ease;
+      position: relative;
+      overflow-y: auto;
+    }
+
+    #screen.kamar {
+      justify-content: flex-start;
+      padding-top: 16px;
+      padding-bottom: 16px;
+    }
+
+    #room-title {
+      font-size: 26px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      z-index: 10;
+    }
+
+    #room-desc {
+      font-size: 15px;
+      color: #cccccc;
+      max-width: 90%;
+      line-height: 1.5;
+      z-index: 10;
+    }
+
+    /* Wadah Karakter & Gelembung Dialog */
+    #character-wrapper {
+      display: none;
+      position: relative;
+      margin-top: 14px;
+      flex-direction: column;
+      align-items: center;
+      z-index: 5;
+      cursor: pointer;
+    }
+
+    #screen.kamar #character-wrapper {
+      display: flex;
+    }
+
+    /* Gelembung Dialog saat Karakter Disentuh */
+    #speech-bubble {
+      background-color: rgba(255, 255, 255, 0.92);
+      color: #111111;
+      padding: 8px 16px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: bold;
+      margin-bottom: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    #speech-bubble.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Gambar Karakter + Animasi Bernapas Pelan */
+    #waifu-visual {
+      width: auto;
+      max-width: 92%;
+      height: 46vh;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 14px;
+      animation: bernapasPelan 3.5s ease-in-out infinite;
+      transform-origin: bottom center;
+      user-select: none;
+    }
+
+    /* Animasi saat Karakter Disentuh */
+    #waifu-visual.sentuh-gerak {
+      animation: reaksiSentuh 0.55s cubic-bezier(0.28, 0.84, 0.42, 1);
+    }
+
+    @keyframes bernapasPelan {
+      0%, 100% { transform: scaleY(1) translateY(0); }
+      50% { transform: scaleY(1.018) translateY(-2px); }
+    }
+
+    @keyframes reaksiSentuh {
+      0%   { transform: scale(1, 1) rotate(0deg); }
+      25%  { transform: scale(1.04, 0.94) rotate(-2deg); }
+      50%  { transform: scale(0.96, 1.05) rotate(2deg) translateY(-8px); }
+      75%  { transform: scale(1.02, 0.98) rotate(-1deg); }
+      100% { transform: scale(1, 1) rotate(0deg); }
+    }
+
+    #nav-bar {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      padding: 15px 10px 25px 10px;
+      background-color: #0a0a0a;
+      border-top: 1px solid #222222;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .nav-label {
+      color: #e64c4c;
+      font-size: 12px;
+      margin-bottom: 6px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .nav-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border: 4px solid #e64c4c;
+      background-color: transparent;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 22px;
+      border-radius: 8px;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    .nav-item:active .nav-box {
+      transform: scale(0.92);
+    }
+
+    .nav-item.active .nav-box {
+      background-color: rgba(230, 76, 76, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="screen" class="ruang_tamu">
+    <h1 id="room-title">RUANG TAMU</h1>
+    <p id="room-desc">Kamu berada di ruang tamu. Pilih kotak di bawah untuk berpindah ruangan.</p>
+    
+    <div id="character-wrapper" onclick="sentuhKarakter()">
+      <div id="speech-bubble">Halo! Sudah pulang?</div>
+      <img id="waifu-visual" src="" alt="Karakter di Kamar Tidur">
+    </div>
+  </div>
+
+  <div id="nav-bar">
+    <div class="nav-item" onclick="pindahRuangan('dapur', this)">
+      <span class="nav-label">dapur</span>
+      <div class="nav-box">🍳</div>
+    </div>
+
+    <div class="nav-item" onclick="pindahRuangan('kamar', this)">
+      <span class="nav-label">kamar</span>
+      <div class="nav-box">🛏️</div>
+    </div>
+
+    <div class="nav-item active" onclick="pindahRuangan('ruang_tamu', this)">
+      <span class="nav-label">ruang tamu</span>
+      <div class="nav-box">🛋️</div>
+    </div>
+
+    <div class="nav-item" onclick="pindahRuangan('lantai2', this)">
+      <span class="nav-label">lantai2</span>
+      <div class="nav-box">🪜</div>
+    </div>
+
+    <div class="nav-item" onclick="pindahRuangan('peta', this)">
+      <span class="nav-label">peta</span>
+      <div class="nav-box">🗺️</div>
+    </div>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    // Pastikan file gambar ini berada di folder yang sama dengan index.html
+    const gambarKamar = "waifu-kamar.jpg";
+
+    // Daftar ucapan acak saat karakter disentuh
+    const daftarDialog = [
+      "Eh? Kamu baru masuk ya~",
+      "Hari ini capek nggak? Sini istirahat.",
+      "Lampu kamarnya pas kan segini?",
+      "Hehe, geli tau disentuh terus!",
+      "Mau ngobrol sebentar di sini?"
+    ];
+
+    let timerDialog = null;
+
+    const dataRuangan = {
+      dapur: {
+        judul: "DAPUR",
+        deskripsi: "Kamu masuk ke dapur. Tercium aroma masakan hangat di atas kompor.",
+        warna: "#1f1209",
+        tampilkanGambar: false
+      },
+      kamar: {
+        judul: "KAMAR TIDUR",
+        deskripsi: "Sentuh karakter untuk menyapanya!",
+        warna: "#0d1326",
+        tampilkanGambar: true
+      },
+      ruang_tamu: {
+        judul: "RUANG TAMU",
+        deskripsi: "Kamu berada di ruang tamu. Pilih kotak di bawah untuk berpindah ruangan.",
+        warna: "#141414",
+        tampilkanGambar: false
+      },
+      lantai2: {
+        judul: "LANTAI 2",
+        deskripsi: "Kamu naik tangga menuju lantai 2. Terdapat lorong panjang dan balkon.",
+        warna: "#1b0e24",
+        tampilkanGambar: false
+      },
+      peta: {
+        judul: "PETA RUMAH",
+        deskripsi: "Menampilkan denah seluruh ruangan di rumah ini.",
+        warna: "#0a2118",
+        tampilkanGambar: false
+      }
+    };
+
+    function pindahRuangan(namaRuangan, elemenTombol) {
+      const ruangan = dataRuangan[namaRuangan];
+      const screenDiv = document.getElementById("screen");
+      const waifuImg = document.getElementById("waifu-visual");
+
+      screenDiv.className = namaRuangan;
+      document.getElementById("room-title").innerText = ruangan.judul;
+      document.getElementById("room-desc").innerText = ruangan.deskripsi;
+      screenDiv.style.backgroundColor = ruangan.warna;
+
+      if (ruangan.tampilkanGambar) {
+        waifuImg.src = gambarKamar;
+      } else {
+        waifuImg.removeAttribute("src");
+        document.getElementById("speech-bubble").classList.remove("show");
+      }
+
+      document.querySelectorAll(".nav-item").forEach(item => item.classList.remove("active"));
+      elemenTombol.classList.add("active");
+
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred("light");
+      }
+    }
+
+    function sentuhKarakter() {
+      const waifuImg = document.getElementById("waifu-visual");
+      const bubble = document.getElementById("speech-bubble");
+
+      // Ulangi animasi gerak setiap kali disentuh
+      waifuImg.classList.remove("sentuh-gerak");
+      void waifuImg.offsetWidth;
+      waifuImg.classList.add("sentuh-gerak");
+
+      // Pilih dialog acak
+      const teksAcak = daftarDialog[Math.floor(Math.random() * daftarDialog.length)];
+      bubble.innerText = teksAcak;
+      bubble.classList.add("show");
+
+      // Sembunyikan balon dialog otomatis setelah 2,5 detik
+      clearTimeout(timerDialog);
+      timerDialog = setTimeout(() => {
+        bubble.classList.remove("show");
+      }, 2500);
+
+      // Efek getaran sedang di Telegram saat menyentuh karakter
+      if (tg.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred("medium");
+      }
+    }
+  </script>
+</body>
+</html>
