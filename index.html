@@ -1,19 +1,24 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>My Waifu Room</title>
+  <title>Daily Reward Game</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://libtl.com/sdk.js" data-zone="12379263" data-sdk="show_12379263"></script>
   <style>
     :root {
-      --bg-main: #0c1324;
-      --bg-card: #162038;
-      --accent: #ff5b8e;
-      --accent-soft: rgba(255, 91, 142, 0.18);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.12);
+      --bg: #0b1120;
+      --card: #152036;
+      --card-2: #0f172a;
+      --border: #273859;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #6366f1;
+      --danger: #ff4d5a;
+      --success: #22c55e;
+      --warning: #f59e0b;
     }
 
     * {
@@ -22,359 +27,3631 @@
       user-select: none;
     }
 
+    input {
+      user-select: text;
+    }
+
     body {
       margin: 0;
       padding: 0;
+      background: radial-gradient(circle at top, #172544 0%, var(--bg) 62%);
+      color: var(--text);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg-main);
-      color: var(--text-main);
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      overflow-x: hidden;
     }
 
-    .stage {
+    .app {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 14px 14px 96px;
       flex: 1;
+    }
+
+    .lang-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .lang-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .lang-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .lang-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 9px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .lang-btn.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #e0f2fe;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: rgba(21, 32, 54, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .player-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .avatar-circle {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #061326;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .player-info {
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 0;
+    }
+
+    .player-info strong {
+      display: block;
+      color: var(--text);
+      font-size: 15px;
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .points-badge {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(99, 102, 241, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13.5px;
+      white-space: nowrap;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .game-hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .hud-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .hud-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .hud-box strong {
+      display: block;
+      font-size: 20px;
+      font-weight: 900;
+      margin-top: 2px;
+      color: #ffffff;
+    }
+
+    .hud-box.cycle strong {
+      color: #38bdf8;
+    }
+
+    .cycle-bar-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+    }
+
+    .cycle-bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .cycle-bar-head strong {
+      color: #f8fafc;
+    }
+
+    .cycle-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--card-2);
+      overflow: hidden;
+    }
+
+    .cycle-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #22c55e);
+      transition: width 0.1s ease;
+    }
+
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 340px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 20px 16px 96px;
-      text-align: center;
-      position: relative;
-    }
-
-    .room-title {
-      margin: 0 0 6px;
-      font-size: 24px;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-    }
-
-    .room-subtitle {
-      margin: 0 0 18px;
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-
-    .speech-bubble {
-      min-height: 44px;
-      max-width: 340px;
-      padding: 10px 16px;
-      margin-bottom: 14px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.14), transparent 62%),
+        var(--card-2);
+      border: 2px solid rgba(56, 189, 248, 0.65);
       border-radius: 18px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      font-size: 14px;
-      line-height: 1.4;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
-      transition: transform 0.2s ease;
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.45), inset 0 0 24px rgba(56, 189, 248, 0.08);
     }
 
-    .speech-bubble.pop {
-      transform: scale(1.04);
-    }
-
-    .char-wrapper {
-      width: 220px;
-      height: 250px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      animation: floatIdle 2.8s ease-in-out infinite;
-      transition: opacity 0.25s ease, transform 0.16s ease;
-    }
-
-    .char-wrapper.bounce {
-      animation: tapBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-
-    .char-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
-    }
-
-    @keyframes floatIdle {
-      0%, 100% {
-        transform: translateY(0px);
-      }
-      50% {
-        transform: translateY(-8px);
-      }
-    }
-
-    @keyframes tapBounce {
-      0% {
-        transform: scale(1, 1) translateY(0);
-      }
-      35% {
-        transform: scale(1.08, 0.92) translateY(4px);
-      }
-      70% {
-        transform: scale(0.96, 1.05) translateY(-14px);
-      }
-      100% {
-        transform: scale(1, 1) translateY(0);
-      }
-    }
-
-    .hair-controls {
-      margin-top: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-      max-width: 360px;
-    }
-
-    .hair-btn {
-      padding: 8px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
+    .arena-hint {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 12px;
+      text-align: center;
       font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.18s ease;
+      color: rgba(148, 163, 184, 0.85);
+      pointer-events: none;
+      padding: 0 12px;
     }
 
-    .hair-btn.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 4px 14px var(--accent-soft);
+    .arena-lock-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 17, 32, 0.92);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 8;
     }
 
-    .room-info-card {
-      max-width: 340px;
-      padding: 18px;
-      border-radius: 16px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 14px;
+    .arena-lock-overlay.open {
+      display: flex;
+    }
+
+    .arena-lock-overlay h3 {
+      margin: 0 0 6px;
+      font-size: 19px;
+      color: #fde047;
+    }
+
+    .arena-lock-overlay p {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: #cbd5e1;
       line-height: 1.5;
     }
 
-    .nav-bar {
+    @keyframes pulseTapCoin {
+      0%, 100% { box-shadow: 0 0 28px rgba(255, 77, 90, 0.65), inset 0 6px 16px rgba(255, 255, 255, 0.25); }
+      50% { box-shadow: 0 0 42px rgba(255, 77, 90, 0.95), inset 0 6px 20px rgba(255, 255, 255, 0.35); }
+    }
+
+    .tap-coin {
+      position: relative;
+      width: 162px;
+      height: 162px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 28%, #ff9aa2, var(--danger) 58%, #991b1b);
+      border: 4px solid rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: pulseTapCoin 1.8s infinite ease-in-out;
+      transition: transform 0.06s ease;
+      touch-action: manipulation;
+    }
+
+    .tap-coin::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px dashed rgba(255, 255, 255, 0.42);
+      pointer-events: none;
+    }
+
+    .tap-coin-label {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .tap-coin-sub {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 4px;
+      pointer-events: none;
+    }
+
+    .tap-coin.tapped,
+    .tap-coin:active {
+      transform: scale(0.92);
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.95); }
+      100% { opacity: 0; transform: translate(-50%, -52px) scale(1.15); }
+    }
+
+    .pop-score {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 18px;
+      color: #fde047;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+      animation: floatUp 0.65s ease-out forwards;
+      z-index: 6;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .card p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .mining-box {
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.12), var(--card-2));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .mining-stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .mining-stat {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+    }
+
+    .mining-stat span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .mining-stat strong {
+      display: block;
+      font-size: 14px;
+      font-weight: 900;
+      color: #fde047;
+      margin-top: 2px;
+    }
+
+    .mining-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .quota-pill {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .daily-mult-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .wheel-stage {
+      position: relative;
+      width: 256px;
+      height: 256px;
+      margin: 6px auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      top: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 14px solid transparent;
+      border-right: 14px solid transparent;
+      border-top: 26px solid #fbbf24;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.65));
+      z-index: 6;
+    }
+
+    .wheel-rim {
+      position: relative;
+      width: 244px;
+      height: 244px;
+      border-radius: 50%;
+      padding: 8px;
+      background: linear-gradient(145deg, #cbd5e1, #475569);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 20px rgba(99, 102, 241, 0.25);
+    }
+
+    .wheel-spinner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      transition: transform 3.8s cubic-bezier(0.15, 0.85, 0.2, 1);
+      will-change: transform;
+    }
+
+    .wheel-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 50%;
+    }
+
+    .wheel-hub {
+      position: absolute;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 28%, #fde047, #f59e0b 65%, #b45309);
+      border: 4px solid #fffbeb;
+      color: #1f1300;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .wheel-last-win {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      text-align: center;
+      font-size: 13px;
+      color: #e2e8f0;
+      margin-bottom: 12px;
+    }
+
+    .wheel-last-win strong {
+      color: #fde047;
+    }
+
+    .box-stage {
+      background: linear-gradient(145deg, rgba(245, 158, 11, 0.14), var(--card-2));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .box-icon {
+      font-size: 46px;
+      line-height: 1.1;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .box-reward-tag {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .box-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .streak-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .streak-day {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .streak-day.done {
+      border-color: rgba(34, 197, 94, 0.55);
+      background: rgba(34, 197, 94, 0.12);
+    }
+
+    .streak-day.next {
+      border-color: var(--warning);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .streak-day small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .streak-day strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 3px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #061829;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+    }
+
+    .btn-warning {
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+      color: #271500;
+    }
+
+    .btn-secondary {
+      background: #283652;
+      color: var(--text);
+      margin-top: 8px;
+    }
+
+    .btn-mini {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 12px;
+      border-radius: 10px;
+      background: #283652;
+      color: #bae6fd;
+      border: 1px solid #3b4f75;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .link-box {
+      background: var(--card-2);
+      border: 1px dashed #475569;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 13px;
+      color: #bae6fd;
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #86efac;
+      min-height: 18px;
+    }
+
+    .status-msg.err {
+      color: #fca5a5;
+    }
+
+    .wallet-status-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .wallet-status-card small {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .wallet-address {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      color: #7dd3fc;
+      word-break: break-all;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+
+    .wallet-input {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .wallet-input:focus {
+      border-color: var(--accent);
+    }
+
+    .wallet-actions-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .convert-rate-pill {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .wd-req-pill {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde047;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .wd-req-pill.visible {
+      display: flex;
+    }
+
+    .ton-gate-box {
+      display: none;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      border-radius: 14px;
+      padding: 13px;
+      margin-top: 12px;
+    }
+
+    .ton-gate-box.open {
+      display: block;
+    }
+
+    .ton-gate-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #fde047;
+      margin-bottom: 5px;
+    }
+
+    .ton-gate-desc {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+
+    .ton-fee-addr {
+      background: var(--card-2);
+      border: 1px dashed #64748b;
+      border-radius: 10px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: #7dd3fc;
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    .ton-gate-actions {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tx-hash-input {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .tx-hash-input:focus {
+      border-color: var(--warning);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .wd-input {
+      flex: 1;
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 13px;
+      font-size: 16px;
+      font-weight: 800;
+      outline: none;
+    }
+
+    .wd-input:focus {
+      border-color: var(--accent);
+    }
+
+    .convert-preview {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preview-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .preview-box span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .preview-box strong {
+      display: block;
+      font-size: 16px;
+      color: #fde047;
+      margin-top: 2px;
+    }
+
+    .wd-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wd-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12.5px;
+    }
+
+    .wd-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .wd-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde047;
+    }
+
+    .wd-addr-short {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      word-break: break-all;
+      margin-bottom: 6px;
+    }
+
+    .bottom-nav {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(14, 21, 38, 0.96);
+      background: rgba(21, 32, 54, 0.96);
       border-top: 1px solid var(--border);
-      backdrop-filter: blur(10px);
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
-      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
       z-index: 20;
     }
 
     .nav-btn {
       background: transparent;
-      border: 1px solid transparent;
-      border-radius: 12px;
-      padding: 6px 4px;
+      border: none;
+      color: var(--muted);
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      color: var(--text-muted);
-      font-size: 11px;
-      font-weight: 600;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      font-size: 10.5px;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s ease;
     }
 
     .nav-btn.active {
-      color: var(--text-main);
-      background: var(--accent-soft);
-      border-color: rgba(255, 91, 142, 0.55);
-    }
-
-    .nav-icon {
-      width: 34px;
-      height: 28px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.05);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
     }
   </style>
 </head>
 <body>
-  <main class="stage" id="stage"></main>
+  <div class="app">
+    <div class="lang-strip" aria-label="Language selector">
+      <span class="lang-label" id="langLabel">🌐 Language</span>
+      <div class="lang-btns" role="group">
+        <button class="lang-btn active" data-lang="en" type="button">🇺🇸 EN</button>
+        <button class="lang-btn" data-lang="ru" type="button">🇷🇺 RU</button>
+        <button class="lang-btn" data-lang="id" type="button">🇮🇩 ID</button>
+        <button class="lang-btn" data-lang="hi" type="button">🇮🇳 HI</button>
+        <button class="lang-btn" data-lang="pt" type="button">🇧🇷 PT</button>
+        <button class="lang-btn" data-lang="ur" type="button">🇵🇰 UR</button>
+      </div>
+    </div>
 
-  <nav class="nav-bar" aria-label="Navigasi Ruangan">
-    <button class="nav-btn" data-room="dapur" onclick="setRoom('dapur')">
-      <span class="nav-icon">🍳</span>
-      <span>dapur</span>
+    <div class="top-bar">
+      <div class="player-wrap">
+        <div class="avatar-circle" id="avatarInitial">P</div>
+        <div class="player-info">
+          <span id="playerLabel">Player</span>
+          <strong id="playerName">Player</strong>
+        </div>
+      </div>
+      <div class="points-badge" id="totalPointsBadge">Points: 0</div>
+    </div>
+
+    <!-- TAB 1: GAME TAP-TAP -->
+    <section id="page-game" class="page active">
+      <div class="game-hud">
+        <div class="hud-box cycle">
+          <span id="cycleTapLabel">Tap Cycle</span>
+          <strong id="cycleCountValue">0 / 100</strong>
+        </div>
+        <div class="hud-box">
+          <span id="totalTapLabel">Total Taps</span>
+          <strong id="totalClicksValue">0</strong>
+        </div>
+      </div>
+
+      <div class="cycle-bar-wrap">
+        <div class="cycle-bar-head">
+          <span id="cycleBarLabel">Progress to Video Ad</span>
+          <strong id="cycleRemainText">100 taps left</strong>
+        </div>
+        <div class="cycle-track">
+          <div id="cycleFill" class="cycle-fill"></div>
+        </div>
+      </div>
+
+      <div class="arena" id="arena">
+        <div class="tap-coin" id="target" role="button" aria-label="Tap button">
+          <span class="tap-coin-label" id="tapCoinMainLabel">TAP</span>
+          <span class="tap-coin-sub" id="tapCoinSubLabel">+0.2 Pts</span>
+        </div>
+        <div class="arena-hint" id="arenaHintText">Tap the center button • Every 100 taps watch ad (+20 Pts • 5/day)</div>
+
+        <div id="arenaLockOverlay" class="arena-lock-overlay">
+          <h3 id="lockTitleText">100 Taps Reached!</h3>
+          <p id="lockDescText">Watch a video ad to claim <strong>+20 Points</strong>, reset the tap cycle back to 0/100, and keep tapping.</p>
+          <button id="openClickAdBtn" class="btn btn-warning" type="button">Watch Video (+20 Pts) &amp; Reset to 0</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MINING 1 YEAR, DAILY CHECK-IN, GIFT BOX & LUCKY ROLL -->
+    <section id="page-daily" class="page">
+      <div class="card">
+        <div class="section-header-row">
+          <h2 id="miningTitleText" style="margin:0;">1-Year Mining ($10.00)</h2>
+          <span class="quota-pill" id="miningStatusPill">Idle</span>
+        </div>
+        <p id="miningDescText">Press Start Mining to mine automatically. Reaching $10.00 (15,000 Pts) takes 365 days, and mined points go straight to your main balance.</p>
+
+        <div class="mining-box">
+          <div class="mining-stats-grid">
+            <div class="mining-stat">
+              <span id="miningMinedLabel">Mined Ready</span>
+              <strong id="miningMinedValue">0 Pts ($0.00)</strong>
+            </div>
+            <div class="mining-stat">
+              <span id="miningElapsedLabel">Elapsed / 365d</span>
+              <strong id="miningElapsedValue">0d 00h 00m</strong>
+            </div>
+          </div>
+          <div class="cycle-bar-wrap" style="margin-bottom:0; padding:6px 8px;">
+            <div class="cycle-bar-head" style="margin-bottom:4px;">
+              <span id="miningProgressLabel">1-Year Target ($10.00)</span>
+              <strong id="miningProgressPct">0.00%</strong>
+            </div>
+            <div class="cycle-track">
+              <div id="miningProgressFill" class="cycle-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mining-actions">
+          <button id="startMiningBtn" class="btn btn-primary" type="button">Start Mining</button>
+          <button id="claimMiningBtn" class="btn btn-success" type="button">Claim to Balance</button>
+        </div>
+        <div id="miningStatusMsg" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h2 id="dailyTitleText">Daily Check-In (7 Days)</h2>
+        <p id="dailyDescText">Claim X1 reward without ad, or watch 1 ad to get X2 reward!</p>
+        <div id="streakGrid" class="streak-grid"></div>
+        <div class="daily-mult-actions">
+          <button id="claimDailyX1Btn" class="btn btn-secondary" style="margin-top:0;" type="button">Claim X1 (+25 Pts)</button>
+          <button id="claimDailyX2Btn" class="btn btn-warning" type="button">Ad X2 (+50 Pts)</button>
+        </div>
+        <div id="dailyStatus" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header-row">
+          <h2 id="boxTitleText" style="margin:0;">Open Gift Box</h2>
+          <span class="quota-pill" id="boxQuotaPill">20 / 20 Left</span>
+        </div>
+        <p id="boxDescText">20 ads/day • 1m cooldown per ad • 30m break every 10 boxes (+40 Pts).</p>
+        <div class="box-stage">
+          <div class="box-icon" id="boxVisualIcon">🎁</div>
+          <div><span class="box-reward-tag" id="boxRewardTag">REWARD: +40 PTS</span></div>
+          <div class="box-sub" id="boxSubText">Watch the ad until finished to open the box (+40 Pts)</div>
+        </div>
+        <button id="openBoxBtn" class="btn btn-primary" type="button">Watch Ad &amp; Open Box (+40 Pts)</button>
+        <div id="boxStatus" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-header-row">
+          <h2 id="wheelTitleText" style="margin:0;">Daily Lucky Roll</h2>
+          <span class="quota-pill" id="wheelQuotaPill">20 / 20 Left</span>
+        </div>
+        <p id="wheelDescText">20 ads/day • 1m cooldown per ad • 30m break every 10 rolls.</p>
+
+        <div class="wheel-stage">
+          <div class="wheel-pointer" aria-hidden="true"></div>
+          <div class="wheel-rim">
+            <div id="wheelSpinner" class="wheel-spinner">
+              <svg id="wheelSvg" class="wheel-svg" viewBox="0 0 200 200" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <div class="wheel-hub" id="wheelHubLabel">ROLL</div>
+        </div>
+
+        <div class="wheel-last-win" id="wheelLastWinBox">
+          <span id="wheelLastWinLabel">Last Roll Reward:</span> <strong id="wheelLastWinVal">-</strong>
+        </div>
+
+        <button id="spinWheelBtn" class="btn btn-warning" type="button">Watch Ad &amp; Roll (20 Left)</button>
+        <div id="wheelStatus" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: INVITE FRIENDS -->
+    <section id="page-invite" class="page">
+      <div class="card">
+        <h2 id="inviteTitleText">Invite Friends</h2>
+        <p id="inviteDescText">Share this Telegram invite link with friends to earn a <strong>10% point earnings bonus</strong> from your friends' activity.</p>
+        <div id="inviteLinkBox" class="link-box">Loading invite link...</div>
+        <button id="shareInviteBtn" class="btn btn-primary" type="button">Share Invite Link</button>
+        <button id="copyInviteBtn" class="btn btn-secondary" type="button">Copy Link</button>
+        <div id="inviteStatus" class="status-msg"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TON WALLET, CONVERT POINTS TO USD/TON & MIN WD -->
+    <section id="page-wallet" class="page">
+      <div class="card">
+        <h2 id="walletTitleText">TON Wallet Address</h2>
+        <p id="walletDescText">Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).</p>
+
+        <div class="wallet-status-card">
+          <small id="savedWalletLabel">Saved Wallet Address</small>
+          <div id="walletAddressText" class="wallet-address">Not pasted yet</div>
+        </div>
+
+        <label class="field-label" for="walletPasteInput" id="pasteWalletLabel">Paste TON Wallet Address</label>
+        <input
+          id="walletPasteInput"
+          class="wallet-input"
+          type="text"
+          placeholder="Paste wallet address (EQ... / UQ... / 0:...)"
+          autocomplete="off"
+        />
+
+        <div class="wallet-actions-row">
+          <button id="saveWalletBtn" class="btn btn-primary" type="button">Save Wallet Address</button>
+          <button id="clearWalletBtn" class="btn-mini" type="button">Clear</button>
+        </div>
+        <div id="walletStatusMsg" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h3 id="convertTitleText">Convert Points &amp; Request WD ($10.00 Min)</h3>
+        <div class="convert-rate-pill" id="rateInfoPill">Rate: 1,500 Pts = $1.00 USD (TON) • Min WD $10.00</div>
+        <div class="wd-req-pill" id="wdAdReqPill">
+          <span id="wdAdReqText">Watch 500 ads in Roll / Box / Check-in first</span>
+          <strong id="wdAdReqCount">0 / 500</strong>
+        </div>
+
+        <div class="input-row">
+          <input id="wdPointsInput" class="wd-input" type="number" min="1" step="1" placeholder="Min. 15,000 pts ($10.00)..." />
+          <button id="maxPointsBtn" class="btn-mini" type="button">MAX</button>
+        </div>
+
+        <div class="convert-preview">
+          <div class="preview-box">
+            <span id="previewUsdLabel">USD Value</span>
+            <strong id="previewUsdValue">$0.00 USD</strong>
+          </div>
+        </div>
+
+        <button id="submitWdBtn" class="btn btn-success" type="button">Request WD</button>
+
+        <div id="tonGateBox" class="ton-gate-box">
+          <div class="ton-gate-title" id="tonGateTitleText">Send 1 TON &amp; Enter TX Hash</div>
+          <div class="ton-gate-desc" id="tonGateDescText">Send <strong>1 TON</strong> to this address, then paste your transaction hash (TX Hash) below to process WD:</div>
+          <div class="ton-fee-addr" id="tonGateAddrText">UQAd7GmIDqyyd-FUmVTh_ZaDGykqG_w8XvMRqE59-sP09NNm</div>
+          <div class="ton-gate-actions">
+            <button id="copyTonGateAddrBtn" class="btn-mini" type="button">Copy Address</button>
+            <button id="openTonWalletBtn" class="btn btn-primary" style="padding:10px 12px; font-size:12.5px;" type="button">Send 1 TON in Wallet</button>
+          </div>
+          <label class="field-label" for="tonTxHashInput" id="tonTxHashLabel">TON Transaction Hash (TX Hash)</label>
+          <input
+            id="tonTxHashInput"
+            class="tx-hash-input"
+            type="text"
+            placeholder="Paste TX hash (64 hex chars / base64 / tonviewer link)..."
+            autocomplete="off"
+          />
+          <button id="confirmSentTonWdBtn" class="btn btn-warning" type="button">Verify TX Hash &amp; Process WD</button>
+        </div>
+
+        <div id="wdStatusMsg" class="status-msg"></div>
+      </div>
+
+      <div class="card">
+        <h3 id="wdHistoryTitleText">Withdrawal History (WD)</h3>
+        <div id="wdHistoryList" class="wd-history-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-tab="page-game" type="button">
+      <span>🎯</span>
+      <span class="nav-label" data-i18n="navGame">Game</span>
     </button>
-    <button class="nav-btn active" data-room="kamar" onclick="setRoom('kamar')">
-      <span class="nav-icon">🛏️</span>
-      <span>kamar</span>
+    <button class="nav-btn" data-tab="page-daily" type="button">
+      <span>🎁</span>
+      <span class="nav-label" data-i18n="navDaily">Daily</span>
     </button>
-    <button class="nav-btn" data-room="ruang tamu" onclick="setRoom('ruang tamu')">
-      <span class="nav-icon">🛋️</span>
-      <span>ruang tamu</span>
+    <button class="nav-btn" data-tab="page-invite" type="button">
+      <span>👥</span>
+      <span class="nav-label" data-i18n="navInvite">Invite</span>
     </button>
-    <button class="nav-btn" data-room="lantai2" onclick="setRoom('lantai2')">
-      <span class="nav-icon">🪜</span>
-      <span>lantai2</span>
-    </button>
-    <button class="nav-btn" data-room="peta" onclick="setRoom('peta')">
-      <span class="nav-icon">🗺️</span>
-      <span>peta</span>
+    <button class="nav-btn" data-tab="page-wallet" type="button">
+      <span>💎</span>
+      <span class="nav-label" data-i18n="navWallet">Wallet</span>
     </button>
   </nav>
 
   <script>
+    const API_ENDPOINT = "https://dailyreward-api.great-site.net/api.php";
+
+    const BOT_USERNAME = "DailyRewardGameBot";
+    const APP_SHORT_NAME = "daily_reward";
+    const MONETAG_SDK_FN = "show_12379263";
+    const WD_REQUIRED_TON_ADDRESS = "UQAd7GmIDqyyd-FUmVTh_ZaDGykqG_w8XvMRqE59-sP09NNm";
+    const WD_REQUIRED_TON_AMOUNT = 1;
+
+    const CLICKS_PER_AD_CYCLE = 100;
+    const POINTS_PER_CLICK = 0.2;
+    const CLICK_CYCLE_AD_BONUS = 20;
+    const CLICK_AD_DAILY_LIMIT = 5;
+    const CLICK_AD_RESET_MS = 24 * 60 * 60 * 1000;
+    const DAILY_REWARDS = [25, 30, 40, 50, 60, 80, 100];
+    const DAILY_X2_MULTIPLIER = 2;
+    const COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+    const BOX_REWARD_POINTS = 40;
+    const BOX_DAILY_LIMIT = 20;
+    const BOX_AD_COOLDOWN_MS = 60 * 1000;
+    const BOX_BATCH_LIMIT = 10;
+    const BOX_BATCH_BREAK_MS = 30 * 60 * 1000;
+    const BOX_RESET_MS = 24 * 60 * 60 * 1000;
+
+    const ROLL_DAILY_LIMIT = 20;
+    const ROLL_AD_COOLDOWN_MS = 60 * 1000;
+    const ROLL_BATCH_LIMIT = 10;
+    const ROLL_BATCH_BREAK_MS = 30 * 60 * 1000;
+    const ROLL_RESET_MS = 24 * 60 * 60 * 1000;
+
+    const WHEEL_SEGMENTS = [
+      { points: 10, color: "#7c3aed", weight: 24 },
+      { points: 15, color: "#0284c7", weight: 22 },
+      { points: 20, color: "#6d28d9", weight: 18 },
+      { points: 25, color: "#0369a1", weight: 14 },
+      { points: 35, color: "#5b21b6", weight: 10 },
+      { points: 50, color: "#0ea5e9", weight: 7 },
+      { points: 75, color: "#4c1d95", weight: 3.5 },
+      { points: 120, color: "#2563eb", weight: 1.5 }
+    ];
+
+    const REF_COMMISSION_RATE = 0.10;
+    const POINTS_PER_USD = 1500;
+    const MIN_WD_USD = 10;
+    const MIN_WD_POINTS = MIN_WD_USD * POINTS_PER_USD;
+    const MIN_WD_ADS = 500;
+    const TON_PRICE_USD = 5.00;
+
+    const MINING_DURATION_DAYS = 365;
+    const MINING_DURATION_MS = MINING_DURATION_DAYS * 24 * 60 * 60 * 1000;
+    const MINING_TARGET_USD = 10;
+    const MINING_TARGET_POINTS = MINING_TARGET_USD * POINTS_PER_USD;
+    const MINING_POINTS_PER_MS = MINING_TARGET_POINTS / MINING_DURATION_MS;
+
+    const I18N = {
+      en: {
+        locale: "en-US",
+        hUnit: "h",
+        mUnit: "m",
+        sUnit: "s",
+        dUnit: "d",
+        langLabel: "🌐 Language",
+        playerLabel: "Player",
+        pointsPrefix: "Points",
+        navGame: "Game",
+        navDaily: "Daily",
+        navInvite: "Invite",
+        navWallet: "Wallet",
+        miningTitle: "1-Year Mining ($10.00)",
+        miningDesc: "Press Start Mining to mine automatically. Reaching $10.00 (15,000 Pts) takes 365 days, and mined points go straight to your main balance.",
+        miningIdleBadge: "Idle",
+        miningActiveBadge: "Mining",
+        miningMinedLabel: "Mined Ready",
+        miningElapsedLabel: "Elapsed / 365d",
+        miningProgressLabel: "1-Year Target ($10.00)",
+        startMiningBtn: "Start Mining",
+        miningRunningBtn: "Mining Active",
+        claimMiningBtn: "Claim to Balance",
+        miningStartedMsg: "Mining started! Progress runs over 365 days toward $10.00 (15,000 Pts) and goes straight to your main balance.",
+        miningAlreadyActiveMsg: "Mining is already running.",
+        miningNothingToClaimMsg: "No mined points ready to claim yet.",
+        miningClaimedMsg: (ptsStr, usdStr) => `Claimed +${ptsStr} points ($${usdStr}) straight to your main balance!`,
+        cycleTapLabel: "Tap Cycle",
+        totalTapLabel: "Total Taps",
+        cycleBarLabel: "Progress to Video Ad",
+        cycleRemain: (n) => `${n} taps left`,
+        cycleAdRequired: "Watch video ad required!",
+        tapCoinMain: "TAP",
+        tapCoinSub: (pts) => `+${pts} Pts`,
+        arenaHint: (pts, bonus, maxAds) => `Tap the center button • Every 100 taps watch ad (+${bonus} Pts • ${maxAds}/day)`,
+        lockTitle: "100 Taps Reached!",
+        lockDesc: (bonus, left, maxAds) => `Watch a video ad to claim <strong>+${bonus} Points</strong> (${left}/${maxAds} left today), reset tap cycle to 0/100, and keep tapping.`,
+        lockLimitTitle: "Daily Video Limit Reached",
+        lockLimitDesc: (maxAds, dur) => `You have watched all ${maxAds}/${maxAds} tap video ads today. Next reset in <strong>${dur}</strong>.`,
+        openClickAdBtn: (bonus) => `Watch Video (+${bonus} Pts) & Reset to 0`,
+        clickAdLimitBtn: (dur) => `Reset in ${dur}`,
+        dailyTitle: "Daily Check-In (7 Days)",
+        dailyDesc: "Claim X1 reward without ad, or watch 1 ad to get X2 reward!",
+        dayLabel: (d) => `Day ${d}`,
+        claimX1Btn: (pts) => `Claim X1 (+${pts} Pts)`,
+        claimX2Btn: (pts) => `Ad X2 (+${pts} Pts)`,
+        availableIn: (dur) => `In ${dur}`,
+        dailyNotReady: "Daily check-in is not available yet.",
+        dailyClosedMsg: "Ad was not completed or no ad available. X2 reward was not added.",
+        dailySuccessMsg: (d, pts, mult) => `Day ${d} (${mult}) claimed! +${pts} points added.`,
+        boxTitle: "Open Gift Box",
+        boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 boxes (+${pts} Pts).`,
+        boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
+        boxRewardTag: (pts) => `REWARD: +${pts} PTS`,
+        boxSubReady: (pts) => `Watch the ad until finished to open the box (+${pts} Pts)`,
+        boxSubWait: (dur) => `Next box available in ${dur}`,
+        openBoxBtn: (pts) => `Watch Ad & Open Box (+${pts} Pts)`,
+        boxWaitBtn: (dur) => `Wait ${dur}`,
+        boxBreakBtn: (dur) => `30m Break (${dur})`,
+        boxLimitBtn: (dur) => `Reset in ${dur}`,
+        boxNotReady: "Box is not available yet.",
+        boxLimitMsg: (maxAds) => `Daily ${maxAds}/${maxAds} box limit reached.`,
+        boxBreakMsg: (dur) => `10 boxes opened! 30-minute break active (${dur} left).`,
+        boxCdMsg: (dur) => `Please wait ${dur} before opening the next box.`,
+        boxClosedMsg: "Ad was not completed or no ad available. Box did not open.",
+        boxSuccessMsg: (pts) => `Box opened! +${pts} points added.`,
+        wheelTitle: "Daily Lucky Roll",
+        wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 rolls.`,
+        wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
+        wheelHubLabel: "ROLL",
+        wheelLastWinLabel: "Last Roll Reward:",
+        wheelSpinBtn: (left) => `Watch Ad & Roll (${left} Left)`,
+        wheelWaitBtn: (dur) => `Wait ${dur}`,
+        wheelBreakBtn: (dur) => `30m Break (${dur})`,
+        wheelNoRollsBtn: (dur) => `Reset in ${dur}`,
+        wheelSpinningBtn: "Rolling...",
+        wheelNoRollsMsg: "Daily 20/20 rolls used up. Come back after reset.",
+        wheelBreakMsg: (dur) => `10 rolls completed! 30-minute break active (${dur} left).`,
+        wheelCdMsg: (dur) => `Please wait ${dur} before the next roll.`,
+        wheelClosedMsg: "Ad was not completed or no ad available. Roll not granted.",
+        wheelWinMsg: (pts) => `Lucky Roll won +${pts} points!`,
+        inviteTitle: "Invite Friends",
+        inviteDesc: (pct) => `Share this Telegram invite link with friends to earn a <strong>${pct}% point earnings bonus</strong> from your friends' activity.`,
+        shareInviteBtn: "Share Invite Link",
+        copyInviteBtn: "Copy Link",
+        shareOpening: "Opening Telegram share menu...",
+        linkCopied: "Invite link copied to clipboard.",
+        copyManual: "Copy the link manually from the box above.",
+        walletTitle: "TON Wallet Address",
+        walletDesc: "Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).",
+        savedWalletLabel: "Saved Wallet Address",
+        walletNotSet: "Not pasted yet",
+        pasteWalletLabel: "Paste TON Wallet Address",
+        walletPlaceholder: "Paste wallet address (EQ... / UQ... / 0:...)",
+        saveWalletBtn: "Save Wallet Address",
+        clearWalletBtn: "Clear",
+        walletEmptyErr: "Please paste a TON wallet address first.",
+        walletInvalidErr: "Invalid TON wallet address format (use EQ..., UQ..., or 0:...).",
+        walletSavedMsg: "TON wallet address saved!",
+        walletClearedMsg: "Wallet address cleared.",
+        convertTitle: (minUsd) => `Convert Points & Request WD ($${minUsd.toFixed(2)} Min)`,
+        ratePill: (ptsRate, usdRate, minUsd) => `Rate: ${ptsRate} Pts = $${usdRate.toFixed(2)} USD (TON) • Min WD $${minUsd.toFixed(2)}`,
+        wdAdReqNeed: (minAds) => `Watch ${minAds} ads in Roll / Box / Check-in first`,
+        wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} pts ($${minUsd.toFixed(2)})...`,
+        maxBtn: "MAX",
+        previewUsdLabel: "USD Value",
+        submitWdBtn: "Request WD",
+        tonGateTitle: (tonAmt) => `Send ${tonAmt} TON & Enter TX Hash`,
+        tonGateDesc: (tonAmt) => `Send <strong>${tonAmt} TON</strong> to this address, then paste your transaction hash (TX Hash) below to process WD:`,
+        copyTonAddrBtn: "Copy Address",
+        openTonWalletBtn: (tonAmt) => `Send ${tonAmt} TON in Wallet`,
+        tonTxHashLabel: "TON Transaction Hash (TX Hash)",
+        tonTxHashPlaceholder: "Paste TX hash (64 hex chars / base64 / tonviewer link)...",
+        confirmSentTonWdBtn: "Verify TX Hash & Process WD",
+        tonAddrCopiedMsg: "TON deposit address copied to clipboard.",
+        tonGateReadyMsg: (tonAmt) => `Send ${tonAmt} TON to the address above, paste your TX hash, then click "Verify TX Hash & Process WD".`,
+        txHashRequiredErr: "Enter a valid TON transaction hash (TX hash) first before processing WD.",
+        txHashDuplicateErr: "This TX hash has already been used for a previous WD request.",
+        wdHistoryTitle: "Withdrawal History (WD)",
+        wdEmptyHistory: (minPts, minUsd) => `No withdrawals yet. Collect at least ${minPts} points ($${minUsd.toFixed(2)}) and submit to your TON wallet.`,
+        wdPendingStatus: "Pending",
+        wdDestPrefix: "To",
+        wdTxPrefix: "TX",
+        copyWdBtn: "Copy WD Details",
+        wdCopiedMsg: "WD details copied to clipboard.",
+        wdCopyErrMsg: "Auto-copy failed. Copy manually from history.",
+        wdNeedWalletErr: "Paste and save your TON wallet address before requesting WD.",
+        wdNeedAdErr: (minAds) => `Watch at least ${minAds} ads in Daily Lucky Roll, Gift Box, or Check-in X2 before requesting WD.`,
+        wdMinErr: (minPts, minUsd) => `Minimum withdrawal is ${minPts} points ($${minUsd.toFixed(2)} USD).`,
+        wdLowBalanceErr: "Insufficient point balance.",
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `WD request for ${ptsStr} points ($${usdStr} / ${tonStr} TON) recorded and sent!`,
+        adLoading: "Loading ad...",
+        adClickFailMsg: "Ad not finished or unavailable right now. Please try again.",
+        shareText: "Play Daily Reward Game on Telegram and earn points together!"
+      },
+      ru: {
+        locale: "ru-RU",
+        hUnit: "ч",
+        mUnit: "м",
+        sUnit: "с",
+        dUnit: "д",
+        langLabel: "🌐 Язык",
+        playerLabel: "Игрок",
+        pointsPrefix: "Очки",
+        navGame: "Игра",
+        navDaily: "Ежедневно",
+        navInvite: "Друзья",
+        navWallet: "Кошелёк",
+        miningTitle: "Майнинг 1 год ($10.00)",
+        miningDesc: "Нажмите «Старт майнинга» для автоматического майнинга. Путь до $10.00 (15 000 очк.) занимает 365 дней, добытые очки идут сразу на основной баланс.",
+        miningIdleBadge: "Пауза",
+        miningActiveBadge: "Майнинг",
+        miningMinedLabel: "Добыто к выдаче",
+        miningElapsedLabel: "Прошло / 365д",
+        miningProgressLabel: "Цель за 1 год ($10.00)",
+        startMiningBtn: "Старт майнинга",
+        miningRunningBtn: "Майнинг идёт",
+        claimMiningBtn: "На баланс",
+        miningStartedMsg: "Майнинг запущен! Прогресс идёт 365 дней до $10.00 (15 000 очк.) и начисляется на основной баланс.",
+        miningAlreadyActiveMsg: "Майнинг уже запущен.",
+        miningNothingToClaimMsg: "Пока нет добытых очков для зачисления.",
+        miningClaimedMsg: (ptsStr, usdStr) => `Зачислено +${ptsStr} очков ($${usdStr}) прямо на основной баланс!`,
+        cycleTapLabel: "Цикл тапов",
+        totalTapLabel: "Всего тапов",
+        cycleBarLabel: "Прогресс до видеорекламы",
+        cycleRemain: (n) => `Осталось ${n} тапов`,
+        cycleAdRequired: "Нужно посмотреть видео!",
+        tapCoinMain: "ТАП",
+        tapCoinSub: (pts) => `+${pts} Очк.`,
+        arenaHint: (pts, bonus, maxAds) => `Тапайте по центру • Каждые 100 тапов видео (+${bonus} очк. • ${maxAds}/день)`,
+        lockTitle: "100 тапов достигнуто!",
+        lockDesc: (bonus, left, maxAds) => `Посмотрите видеорекламу, чтобы получить <strong>+${bonus} очков</strong> (осталось ${left}/${maxAds} сегодня), сбросить цикл на 0/100 и продолжить.`,
+        lockLimitTitle: "Дневной лимит видео достигнут",
+        lockLimitDesc: (maxAds, dur) => `Вы посмотрели все ${maxAds}/${maxAds} видео за сегодня. Сброс через <strong>${dur}</strong>.`,
+        openClickAdBtn: (bonus) => `Смотреть видео (+${bonus} очк.) и сбросить на 0`,
+        clickAdLimitBtn: (dur) => `Сброс через ${dur}`,
+        dailyTitle: "Ежедневный вход (7 дней)",
+        dailyDesc: "Заберите X1 без рекламы или посмотрите 1 рекламу для награды X2!",
+        dayLabel: (d) => `День ${d}`,
+        claimX1Btn: (pts) => `Забрать X1 (+${pts} очк.)`,
+        claimX2Btn: (pts) => `Реклама X2 (+${pts} очк.)`,
+        availableIn: (dur) => `Через ${dur}`,
+        dailyNotReady: "Ежедневный бонус пока недоступен.",
+        dailyClosedMsg: "Реклама не досмотрена или недоступна. Награда X2 не начислена.",
+        dailySuccessMsg: (d, pts, mult) => `День ${d} (${mult}) получен! Начислено +${pts} очков.`,
+        boxTitle: "Открыть бокс",
+        boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} рекл./день • пауза ${cdSec}с • перерыв ${breakMin}м каждые 10 боксов (+${pts} очк.).`,
+        boxQuotaLeft: (left, maxAds) => `Осталось ${left} / ${maxAds}`,
+        boxRewardTag: (pts) => `НАГРАДА: +${pts} ОЧК.`,
+        boxSubReady: (pts) => `Досмотрите рекламу до конца, чтобы открыть бокс (+${pts} очк.)`,
+        boxSubWait: (dur) => `Следующий бокс через ${dur}`,
+        openBoxBtn: (pts) => `Смотреть рекламу и открыть (+${pts} очк.)`,
+        boxWaitBtn: (dur) => `Ждите ${dur}`,
+        boxBreakBtn: (dur) => `Перерыв 30м (${dur})`,
+        boxLimitBtn: (dur) => `Сброс через ${dur}`,
+        boxNotReady: "Бокс пока недоступен.",
+        boxLimitMsg: (maxAds) => `Лимит ${maxAds}/${maxAds} боксов на сегодня исчерпан.`,
+        boxBreakMsg: (dur) => `Открыто 10 боксов! Перерыв 30 минут (осталось ${dur}).`,
+        boxCdMsg: (dur) => `Подождите ${dur} перед открытием следующего бокса.`,
+        boxClosedMsg: "Реклама не досмотрена или недоступна. Бокс не открыт.",
+        boxSuccessMsg: (pts) => `Бокс открыт! Начислено +${pts} очков.`,
+        wheelTitle: "Ежедневная рулетка",
+        wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} рекл./день • пауза ${cdSec}с • перерыв ${breakMin}м каждые 10 круток.`,
+        wheelQuotaLeft: (left, maxAds) => `Осталось ${left} / ${maxAds}`,
+        wheelHubLabel: "КРУТИТЬ",
+        wheelLastWinLabel: "Последний выигрыш:",
+        wheelSpinBtn: (left) => `Реклама и крутка (${left})`,
+        wheelWaitBtn: (dur) => `Ждите ${dur}`,
+        wheelBreakBtn: (dur) => `Перерыв 30м (${dur})`,
+        wheelNoRollsBtn: (dur) => `Сброс через ${dur}`,
+        wheelSpinningBtn: "Крутится...",
+        wheelNoRollsMsg: "Лимит 20/20 вращений на сегодня исчерпан.",
+        wheelBreakMsg: (dur) => `Сделано 10 вращений! Перерыв 30 минут (осталось ${dur}).`,
+        wheelCdMsg: (dur) => `Подождите ${dur} перед следующим вращением.`,
+        wheelClosedMsg: "Реклама не досмотрена или недоступна. Вращение не начислено.",
+        wheelWinMsg: (pts) => `Выигрыш в рулетке: +${pts} очков!`,
+        inviteTitle: "Пригласить друзей",
+        inviteDesc: (pct) => `Поделитесь ссылкой Telegram с друзьями, чтобы получать <strong>${pct}% бонусных очков</strong> от их активности.`,
+        shareInviteBtn: "Поделиться ссылкой",
+        copyInviteBtn: "Копировать ссылку",
+        shareOpening: "Открытие меню отправки Telegram...",
+        linkCopied: "Ссылка скопирована в буфер обмена.",
+        copyManual: "Скопируйте ссылку вручную из поля выше.",
+        walletTitle: "Адрес кошелька TON",
+        walletDesc: "Вставьте адрес кошелька TON для вывода средств (например, Tonkeeper или Кошелёк Telegram).",
+        savedWalletLabel: "Сохранённый адрес кошелька",
+        walletNotSet: "Не указан",
+        pasteWalletLabel: "Вставьте адрес кошелька TON",
+        walletPlaceholder: "Вставьте адрес (EQ... / UQ... / 0:...)",
+        saveWalletBtn: "Сохранить адрес",
+        clearWalletBtn: "Удалить",
+        walletEmptyErr: "Сначала вставьте адрес кошелька TON.",
+        walletInvalidErr: "Неверный формат адреса TON (используйте EQ..., UQ... или 0:...).",
+        walletSavedMsg: "Адрес кошелька TON сохранён!",
+        walletClearedMsg: "Адрес кошелька удалён.",
+        convertTitle: (minUsd) => `Обмен очков и вывод (Мин. $${minUsd.toFixed(2)})`,
+        ratePill: (ptsRate, usdRate, minUsd) => `Курс: ${ptsRate} очк. = $${usdRate.toFixed(2)} USD (TON) • Мин. вывод $${minUsd.toFixed(2)}`,
+        wdAdReqNeed: (minAds) => `Сначала посмотрите ${minAds} рекл. в Рулетке / Боксе / Входе`,
+        wdInputPlaceholder: (minPts, minUsd) => `Мин. ${minPts} очк. ($${minUsd.toFixed(2)})...`,
+        maxBtn: "МАКС",
+        previewUsdLabel: "Сумма в USD",
+        submitWdBtn: "Запросить вывод",
+        tonGateTitle: (tonAmt) => `Отправьте ${tonAmt} TON и введите TX Hash`,
+        tonGateDesc: (tonAmt) => `Отправьте <strong>${tonAmt} TON</strong> на этот адрес и вставьте хэш транзакции (TX Hash) для обработки вывода:`,
+        copyTonAddrBtn: "Копировать адрес",
+        openTonWalletBtn: (tonAmt) => `Отправить ${tonAmt} TON в кошельке`,
+        tonTxHashLabel: "Хэш транзакции TON (TX Hash)",
+        tonTxHashPlaceholder: "Вставьте TX hash (64 hex / base64 / ссылка tonviewer)...",
+        confirmSentTonWdBtn: "Проверить TX Hash и обработать вывод",
+        tonAddrCopiedMsg: "Адрес TON скопирован в буфер обмена.",
+        tonGateReadyMsg: (tonAmt) => `Отправьте ${tonAmt} TON на адрес выше, вставьте TX hash и нажмите «Проверить TX Hash и обработать вывод».`,
+        txHashRequiredErr: "Сначала введите корректный хэш транзакции (TX hash) перед обработкой вывода.",
+        txHashDuplicateErr: "Этот TX hash уже был использован в предыдущей заявке на вывод.",
+        wdHistoryTitle: "История выводов",
+        wdEmptyHistory: (minPts, minUsd) => `Выводов пока нет. Накопите минимум ${minPts} очков ($${minUsd.toFixed(2)}) для заявки на TON-кошелёк.`,
+        wdPendingStatus: "В обработке",
+        wdDestPrefix: "Кошелёк",
+        wdTxPrefix: "TX",
+        copyWdBtn: "Копировать заявку",
+        wdCopiedMsg: "Данные заявки скопированы в буфер обмена.",
+        wdCopyErrMsg: "Не удалось скопировать автоматически. Скопируйте вручную.",
+        wdNeedWalletErr: "Сначала укажите и сохраните адрес кошелька TON.",
+        wdNeedAdErr: (minAds) => `Сначала посмотрите минимум ${minAds} рекл. в Рулетке, Боксе или Ежедневном входе X2.`,
+        wdMinErr: (minPts, minUsd) => `Минимальный вывод — ${minPts} очков ($${minUsd.toFixed(2)} USD).`,
+        wdLowBalanceErr: "Недостаточно очков на балансе.",
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Заявка на вывод ${ptsStr} очков ($${usdStr} / ${tonStr} TON) записана и отправлена!`,
+        adLoading: "Загрузка рекламы...",
+        adClickFailMsg: "Реклама не досмотрена или недоступна. Попробуйте ещё раз.",
+        shareText: "Играй в Daily Reward Game в Telegram и зарабатывай очки вместе!"
+      },
+      id: {
+        locale: "id-ID",
+        hUnit: "j",
+        mUnit: "m",
+        sUnit: "d",
+        dUnit: "h",
+        langLabel: "🌐 Bahasa",
+        playerLabel: "Pemain",
+        pointsPrefix: "Poin",
+        navGame: "Game",
+        navDaily: "Harian",
+        navInvite: "Undang",
+        navWallet: "Dompet",
+        miningTitle: "Mining 1 Tahun ($10.00)",
+        miningDesc: "Tekan Mulai Mining agar mining berjalan otomatis. Mengumpulkan $10.00 (15.000 Poin) butuh 365 hari, dan hasilnya langsung masuk ke saldo utama.",
+        miningIdleBadge: "Siap",
+        miningActiveBadge: "Berjalan",
+        miningMinedLabel: "Hasil Siap Klaim",
+        miningElapsedLabel: "Berjalan / 365h",
+        miningProgressLabel: "Target 1 Tahun ($10.00)",
+        startMiningBtn: "Mulai Mining",
+        miningRunningBtn: "Mining Aktif",
+        claimMiningBtn: "Masuk ke Saldo",
+        miningStartedMsg: "Mining dimulai! Progres berjalan 365 hari menuju $10.00 (15.000 Poin) dan langsung masuk ke saldo utama.",
+        miningAlreadyActiveMsg: "Mining sudah berjalan.",
+        miningNothingToClaimMsg: "Belum ada hasil mining yang bisa diklaim.",
+        miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} poin ($${usdStr}) berhasil masuk langsung ke saldo utama!`,
+        cycleTapLabel: "Siklus Tap",
+        totalTapLabel: "Total Tap",
+        cycleBarLabel: "Progres ke Iklan Video",
+        cycleRemain: (n) => `Sisa ${n} tap`,
+        cycleAdRequired: "Wajib tonton iklan video!",
+        tapCoinMain: "TAP",
+        tapCoinSub: (pts) => `+${pts} Poin`,
+        arenaHint: (pts, bonus, maxAds) => `Tap tombol tengah • Tiap 100 tap tonton iklan (+${bonus} Poin • ${maxAds}/hari)`,
+        lockTitle: "100 Tap Tercapai!",
+        lockDesc: (bonus, left, maxAds) => `Tonton iklan video untuk klaim <strong>+${bonus} Poin</strong> (sisa ${left}/${maxAds} hari ini), reset siklus tap ke 0/100, dan lanjutkan tap.`,
+        lockLimitTitle: "Batas Iklan Video Harian Tercapai",
+        lockLimitDesc: (maxAds, dur) => `Kamu sudah menonton semua ${maxAds}/${maxAds} iklan video tap hari ini. Reset berikutnya dalam <strong>${dur}</strong>.`,
+        openClickAdBtn: (bonus) => `Tonton Video (+${bonus} Poin) & Reset ke 0`,
+        clickAdLimitBtn: (dur) => `Reset dalam ${dur}`,
+        dailyTitle: "Absen Harian (7 Hari)",
+        dailyDesc: "Klaim hadiah X1 tanpa iklan, atau tonton 1 iklan untuk hadiah X2!",
+        dayLabel: (d) => `Hari ${d}`,
+        claimX1Btn: (pts) => `Klaim X1 (+${pts} Poin)`,
+        claimX2Btn: (pts) => `Iklan X2 (+${pts} Poin)`,
+        availableIn: (dur) => `Dalam ${dur}`,
+        dailyNotReady: "Absen harian belum tersedia.",
+        dailyClosedMsg: "Iklan tidak selesai atau tidak tersedia. Hadiah X2 tidak ditambahkan.",
+        dailySuccessMsg: (d, pts, mult) => `Hari ${d} (${mult}) diklaim! +${pts} poin ditambahkan.`,
+        boxTitle: "Buka Kotak Hadiah",
+        boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} iklan/hari • jeda ${cdSec}d per iklan • istirahat ${breakMin}m tiap 10 kotak (+${pts} Poin).`,
+        boxQuotaLeft: (left, maxAds) => `Sisa ${left} / ${maxAds}`,
+        boxRewardTag: (pts) => `HADIAH: +${pts} POIN`,
+        boxSubReady: (pts) => `Tonton iklan sampai selesai untuk membuka kotak (+${pts} Poin)`,
+        boxSubWait: (dur) => `Kotak berikutnya tersedia dalam ${dur}`,
+        openBoxBtn: (pts) => `Tonton Iklan & Buka Kotak (+${pts} Poin)`,
+        boxWaitBtn: (dur) => `Tunggu ${dur}`,
+        boxBreakBtn: (dur) => `Istirahat 30m (${dur})`,
+        boxLimitBtn: (dur) => `Reset dalam ${dur}`,
+        boxNotReady: "Kotak belum tersedia.",
+        boxLimitMsg: (maxAds) => `Batas harian ${maxAds}/${maxAds} kotak sudah tercapai.`,
+        boxBreakMsg: (dur) => `10 kotak terbuka! Istirahat 30 menit aktif (sisa ${dur}).`,
+        boxCdMsg: (dur) => `Mohon tunggu ${dur} sebelum membuka kotak berikutnya.`,
+        boxClosedMsg: "Iklan tidak selesai atau tidak tersedia. Kotak tidak terbuka.",
+        boxSuccessMsg: (pts) => `Kotak terbuka! +${pts} poin ditambahkan.`,
+        wheelTitle: "Putar Keberuntungan Harian",
+        wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} iklan/hari • jeda ${cdSec}d per iklan • istirahat ${breakMin}m tiap 10 putaran.`,
+        wheelQuotaLeft: (left, maxAds) => `Sisa ${left} / ${maxAds}`,
+        wheelHubLabel: "PUTAR",
+        wheelLastWinLabel: "Hadiah Putaran Terakhir:",
+        wheelSpinBtn: (left) => `Tonton Iklan & Putar (Sisa ${left})`,
+        wheelWaitBtn: (dur) => `Tunggu ${dur}`,
+        wheelBreakBtn: (dur) => `Istirahat 30m (${dur})`,
+        wheelNoRollsBtn: (dur) => `Reset dalam ${dur}`,
+        wheelSpinningBtn: "Memutar...",
+        wheelNoRollsMsg: "Batas 20/20 putaran hari ini habis. Kembali setelah reset.",
+        wheelBreakMsg: (dur) => `10 putaran selesai! Istirahat 30 menit aktif (sisa ${dur}).`,
+        wheelCdMsg: (dur) => `Mohon tunggu ${dur} sebelum putaran berikutnya.`,
+        wheelClosedMsg: "Iklan tidak selesai atau tidak tersedia. Putaran tidak diberikan.",
+        wheelWinMsg: (pts) => `Putaran beruntung menang +${pts} poin!`,
+        inviteTitle: "Undang Teman",
+        inviteDesc: (pct) => `Bagikan tautan undangan Telegram ini ke teman untuk mendapatkan <strong>bonus ${pct}% poin</strong> dari aktivitas temanmu.`,
+        shareInviteBtn: "Bagikan Tautan Undangan",
+        copyInviteBtn: "Salin Tautan",
+        shareOpening: "Membuka menu berbagi Telegram...",
+        linkCopied: "Tautan undangan disalin ke papan klip.",
+        copyManual: "Salin tautan secara manual dari kotak di atas.",
+        walletTitle: "Alamat Dompet TON",
+        walletDesc: "Tempel alamat dompet TON tujuan (misalnya dari Tonkeeper atau Dompet Telegram).",
+        savedWalletLabel: "Alamat Dompet Tersimpan",
+        walletNotSet: "Belum ditempel",
+        pasteWalletLabel: "Tempel Alamat Dompet TON",
+        walletPlaceholder: "Tempel alamat dompet (EQ... / UQ... / 0:...)",
+        saveWalletBtn: "Simpan Alamat Dompet",
+        clearWalletBtn: "Hapus",
+        walletEmptyErr: "Silakan tempel alamat dompet TON terlebih dahulu.",
+        walletInvalidErr: "Format alamat dompet TON tidak valid (gunakan EQ..., UQ..., atau 0:...).",
+        walletSavedMsg: "Alamat dompet TON tersimpan!",
+        walletClearedMsg: "Alamat dompet dihapus.",
+        convertTitle: (minUsd) => `Tukar Poin & Ajukan WD (Min. $${minUsd.toFixed(2)})`,
+        ratePill: (ptsRate, usdRate, minUsd) => `Kurs: ${ptsRate} Poin = $${usdRate.toFixed(2)} USD (TON) • Min WD $${minUsd.toFixed(2)}`,
+        wdAdReqNeed: (minAds) => `Tonton ${minAds} iklan di Putar / Kotak / Absen dulu`,
+        wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} poin ($${minUsd.toFixed(2)})...`,
+        maxBtn: "MAKS",
+        previewUsdLabel: "Nilai USD",
+        submitWdBtn: "Ajukan WD",
+        tonGateTitle: (tonAmt) => `Kirim ${tonAmt} TON & Masukkan TX Hash`,
+        tonGateDesc: (tonAmt) => `Kirim <strong>${tonAmt} TON</strong> ke alamat ini, lalu tempel hash transaksi (TX Hash) di bawah untuk memproses WD:`,
+        copyTonAddrBtn: "Salin Alamat",
+        openTonWalletBtn: (tonAmt) => `Kirim ${tonAmt} TON di Dompet`,
+        tonTxHashLabel: "Hash Transaksi TON (TX Hash)",
+        tonTxHashPlaceholder: "Tempel TX hash (64 hex / base64 / link tonviewer)...",
+        confirmSentTonWdBtn: "Verifikasi TX Hash & Proses WD",
+        tonAddrCopiedMsg: "Alamat deposit TON disalin ke papan klip.",
+        tonGateReadyMsg: (tonAmt) => `Kirim ${tonAmt} TON ke alamat di atas, tempel TX hash kamu, lalu klik "Verifikasi TX Hash & Proses WD".`,
+        txHashRequiredErr: "Masukkan hash transaksi TON (TX hash) yang valid terlebih dahulu sebelum memproses WD.",
+        txHashDuplicateErr: "TX hash ini sudah pernah digunakan pada pengajuan WD sebelumnya.",
+        wdHistoryTitle: "Riwayat Penarikan (WD)",
+        wdEmptyHistory: (minPts, minUsd) => `Belum ada penarikan. Kumpulkan minimal ${minPts} poin ($${minUsd.toFixed(2)}) lalu ajukan ke dompet TON kamu.`,
+        wdPendingStatus: "Menunggu",
+        wdDestPrefix: "Ke",
+        wdTxPrefix: "TX",
+        copyWdBtn: "Salin Detail WD",
+        wdCopiedMsg: "Detail WD disalin ke papan klip.",
+        wdCopyErrMsg: "Gagal menyalin otomatis. Salin manual dari riwayat.",
+        wdNeedWalletErr: "Tempel dan simpan alamat dompet TON terlebih dahulu sebelum mengajukan WD.",
+        wdNeedAdErr: (minAds) => `Tonton minimal ${minAds} iklan di Putar Keberuntungan, Kotak Hadiah, या Absen X2 sebelum mengajukan WD.`,
+        wdMinErr: (minPts, minUsd) => `Minimal penarikan adalah ${minPts} poin ($${minUsd.toFixed(2)} USD).`,
+        wdLowBalanceErr: "Saldo poin tidak mencukupi.",
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Pengajuan WD sebesar ${ptsStr} poin ($${usdStr} / ${tonStr} TON) tercatat dan dikirim!`,
+        adLoading: "Memuat iklan...",
+        adClickFailMsg: "Iklan belum selesai atau belum tersedia saat ini. Silakan coba lagi.",
+        shareText: "Mainkan Daily Reward Game di Telegram dan kumpulkan poin bersama!"
+      },
+      hi: {
+        locale: "hi-IN",
+        hUnit: "घं",
+        mUnit: "मिन",
+        sUnit: "से",
+        dUnit: "दिन",
+        langLabel: "🌐 भाषा",
+        playerLabel: "खिलाड़ी",
+        pointsPrefix: "अंक",
+        navGame: "गेम",
+        navDaily: "दैनिक",
+        navInvite: "आमंत्रण",
+        navWallet: "वॉलेट",
+        miningTitle: "1-वर्ष माइनिंग ($10.00)",
+        miningDesc: "स्वतः माइनिंग के लिए स्टार्ट माइनिंग दबाएं। $10.00 (15,000 अंक) में 365 दिन लगते हैं, और अंक सीधे मुख्य बैलेंस में जाते हैं।",
+        miningIdleBadge: "तैयार",
+        miningActiveBadge: "सक्रिय",
+        miningMinedLabel: "प्राप्त अंक",
+        miningElapsedLabel: "बीता / 365दिन",
+        miningProgressLabel: "1-वर्ष लक्ष्य ($10.00)",
+        startMiningBtn: "माइनिंग शुरू करें",
+        miningRunningBtn: "माइनिंग जारी",
+        claimMiningBtn: "बैलेंस में लें",
+        miningStartedMsg: "माइनिंग शुरू! $10.00 (15,000 अंक) के लिए 365 दिन की प्रगति सीधे मुख्य बैलेंस में जुड़ेगी।",
+        miningAlreadyActiveMsg: "माइनिंग पहले से चल रही है।",
+        miningNothingToClaimMsg: "क्लेम करने के लिए अभी कोई अंक तैयार नहीं है।",
+        miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} अंक ($${usdStr}) सीधे मुख्य बैलेंस में जुड़ गए!`,
+        cycleTapLabel: "टैप चक्र",
+        totalTapLabel: "कुल टैप",
+        cycleBarLabel: "वीडियो विज्ञापन प्रगति",
+        cycleRemain: (n) => `${n} टैप शेष`,
+        cycleAdRequired: "वीडियो विज्ञापन देखना ज़रूरी है!",
+        tapCoinMain: "टैप",
+        tapCoinSub: (pts) => `+${pts} अंक`,
+        arenaHint: (pts, bonus, maxAds) => `बीच के बटन पर टैप करें • हर 100 टैप पर विज्ञापन देखें (+${bonus} अंक • ${maxAds}/दिन)`,
+        lockTitle: "100 टैप पूरे हुए!",
+        lockDesc: (bonus, left, maxAds) => `<strong>+${bonus} अंक</strong> पाने के लिए वीडियो विज्ञापन देखें (आज ${left}/${maxAds} शेष), टैप चक्र 0/100 पर रीसेट करें और खेलते रहें।`,
+        lockLimitTitle: "दैनिक वीडियो सीमा पूरी हुई",
+        lockLimitDesc: (maxAds, dur) => `आपने आज सभी ${maxAds}/${maxAds} टैप वीडियो विज्ञापन देख लिए हैं। अगली रीसेट <strong>${dur}</strong> में।`,
+        openClickAdBtn: (bonus) => `वीडियो देखें (+${bonus} अंक) और 0 पर रीसेट करें`,
+        clickAdLimitBtn: (dur) => `${dur} में रीसेट`,
+        dailyTitle: "दैनिक चेक-इन (7 दिन)",
+        dailyDesc: "बिना विज्ञापन X1 इनाम लें, या X2 इनाम के लिए 1 विज्ञापन देखें!",
+        dayLabel: (d) => `दिन ${d}`,
+        claimX1Btn: (pts) => `X1 लें (+${pts} अंक)`,
+        claimX2Btn: (pts) => `विज्ञापन X2 (+${pts} अंक)`,
+        availableIn: (dur) => `${dur} में`,
+        dailyNotReady: "दैनिक चेक-इन अभी उपलब्ध नहीं है।",
+        dailyClosedMsg: "विज्ञापन पूरा नहीं हुआ या उपलब्ध नहीं है। X2 इनाम नहीं जोड़ा गया।",
+        dailySuccessMsg: (d, pts, mult) => `दिन ${d} (${mult}) प्राप्त! +${pts} अंक जोड़े गए।`,
+        boxTitle: "गिफ़्ट बॉक्स खोलें",
+        boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} विज्ञापन/दिन • प्रति विज्ञापन ${cdSec}से कूलडाउन • हर 10 बॉक्स पर ${breakMin}मिन ब्रेक (+${pts} अंक)।`,
+        boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} शेष`,
+        boxRewardTag: (pts) => `इनाम: +${pts} अंक`,
+        boxSubReady: (pts) => `बॉक्स खोलने के लिए विज्ञापन पूरा देखें (+${pts} अंक)`,
+        boxSubWait: (dur) => `अगला बॉक्स ${dur} में उपलब्ध होगा`,
+        openBoxBtn: (pts) => `विज्ञापन देखें और बॉक्स खोलें (+${pts} अंक)`,
+        boxWaitBtn: (dur) => `${dur} प्रतीक्षा करें`,
+        boxBreakBtn: (dur) => `30मिन ब्रेक (${dur})`,
+        boxLimitBtn: (dur) => `${dur} में रीसेट`,
+        boxNotReady: "बॉक्स अभी उपलब्ध नहीं है।",
+        boxLimitMsg: (maxAds) => `आज की ${maxAds}/${maxAds} बॉक्स सीमा पूरी हो गई।`,
+        boxBreakMsg: (dur) => `10 बॉक्स खुले! 30 मिनट का ब्रेक जारी (${dur} शेष)।`,
+        boxCdMsg: (dur) => `अगला बॉक्स खोलने से पहले कृपया ${dur} प्रतीक्षा करें।`,
+        boxClosedMsg: "विज्ञापन पूरा नहीं हुआ या उपलब्ध नहीं है। बॉक्स नहीं खुला।",
+        boxSuccessMsg: (pts) => `बॉक्स खुल गया! +${pts} अंक जोड़े गए।`,
+        wheelTitle: "दैनिक लकी रोल",
+        wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} विज्ञापन/दिन • प्रति विज्ञापन ${cdSec}से कूलडाउन • हर 10 स्पिन पर ${breakMin}मिन ब्रेक।`,
+        wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} शेष`,
+        wheelHubLabel: "स्पिन",
+        wheelLastWinLabel: "पिछला स्पिन इनाम:",
+        wheelSpinBtn: (left) => `विज्ञापन देखें और स्पिन करें (${left} शेष)`,
+        wheelWaitBtn: (dur) => `${dur} प्रतीक्षा करें`,
+        wheelBreakBtn: (dur) => `30मिन ब्रेक (${dur})`,
+        wheelNoRollsBtn: (dur) => `${dur} में रीसेट`,
+        wheelSpinningBtn: "स्पिन हो रहा है...",
+        wheelNoRollsMsg: "आज के 20/20 स्पिन समाप्त हो गए। रीसेट के बाद लौटें।",
+        wheelBreakMsg: (dur) => `10 स्पिन पूरे हुए! 30 मिनट का ब्रेक जारी (${dur} शेष)।`,
+        wheelCdMsg: (dur) => `अगले स्पिन से पहले कृपया ${dur} प्रतीक्षा करें।`,
+        wheelClosedMsg: "विज्ञापन पूरा नहीं हुआ या उपलब्ध नहीं है। स्पिन नहीं मिला।",
+        wheelWinMsg: (pts) => `लकी रोल में +${pts} अंक जीते!`,
+        inviteTitle: "दोस्तों को आमंत्रित करें",
+        inviteDesc: (pct) => `दोस्तों की गतिविधि से <strong>${pct}% अतिरिक्त अंक बोनस</strong> पाने के लिए यह Telegram आमंत्रण लिंक साझा करें।`,
+        shareInviteBtn: "आमंत्रण लिंक साझा करें",
+        copyInviteBtn: "लिंक कॉपी करें",
+        shareOpening: "Telegram शेयर मेनू खुल रहा है...",
+        linkCopied: "आमंत्रण लिंक क्लिपबोर्ड पर कॉपी हो गया।",
+        copyManual: "ऊपर दिए बॉक्स से लिंक मैन्युअल रूप से कॉपी करें।",
+        walletTitle: "TON वॉलेट पता",
+        walletDesc: "अपना गंतव्य TON वॉलेट पता पेस्ट करें (जैसे Tonkeeper या Telegram वॉलेट)।",
+        savedWalletLabel: "सहेजा गया वॉलेट पता",
+        walletNotSet: "अभी पेस्ट नहीं किया गया",
+        pasteWalletLabel: "TON वॉलेट पता पेस्ट करें",
+        walletPlaceholder: "वॉलेट पता पेस्ट करें (EQ... / UQ... / 0:...)",
+        saveWalletBtn: "वॉलेट पता सहेजें",
+        clearWalletBtn: "हटाएं",
+        walletEmptyErr: "कृपया पहले TON वॉलेट पता पेस्ट करें।",
+        walletInvalidErr: "अमान्य TON वॉलेट पता प्रारूप (EQ..., UQ..., या 0:... उपयोग करें)।",
+        walletSavedMsg: "TON वॉलेट पता सहेजा गया!",
+        walletClearedMsg: "वॉलेट पता हटा दिया गया।",
+        convertTitle: (minUsd) => `अंक बदलें और WD अनुरोध करें (न्यूनतम $${minUsd.toFixed(2)})`,
+        ratePill: (ptsRate, usdRate, minUsd) => `दर: ${ptsRate} अंक = $${usdRate.toFixed(2)} USD (TON) • न्यूनतम WD $${minUsd.toFixed(2)}`,
+        wdAdReqNeed: (minAds) => `पहले स्पिन / बॉक्स / चेक-इन में ${minAds} विज्ञापन देखें`,
+        wdInputPlaceholder: (minPts, minUsd) => `न्यूनतम ${minPts} अंक ($${minUsd.toFixed(2)})...`,
+        maxBtn: "अधिकतम",
+        previewUsdLabel: "USD मूल्य",
+        submitWdBtn: "WD अनुरोध करें",
+        tonGateTitle: (tonAmt) => `${tonAmt} TON भेजें और TX Hash दर्ज करें`,
+        tonGateDesc: (tonAmt) => `इस पते पर <strong>${tonAmt} TON</strong> भेजें, फिर WD प्रोसेस करने के लिए नीचे ट्रांज़ैक्शन हैश (TX Hash) पेस्ट करें:`,
+        copyTonAddrBtn: "पता कॉपी करें",
+        openTonWalletBtn: (tonAmt) => `वॉलेट में ${tonAmt} TON भेजें`,
+        tonTxHashLabel: "TON ट्रांज़ैक्शन हैश (TX Hash)",
+        tonTxHashPlaceholder: "TX hash पेस्ट करें (64 hex / base64 / tonviewer लिंक)...",
+        confirmSentTonWdBtn: "TX Hash सत्यापित करें और WD प्रोसेस करें",
+        tonAddrCopiedMsg: "TON जमा पता क्लिपबोर्ड पर कॉपी हो गया।",
+        tonGateReadyMsg: (tonAmt) => `ऊपर दिए पते पर ${tonAmt} TON भेजें, अपना TX hash पेस्ट करें, फिर "TX Hash सत्यापित करें और WD प्रोसेस करें" पर क्लिक करें।`,
+        txHashRequiredErr: "WD प्रोसेस करने से पहले कृपया मान्य TON ट्रांज़ैक्शन हैश (TX hash) दर्ज करें।",
+        txHashDuplicateErr: "यह TX hash पहले के WD अनुरोध में उपयोग किया जा चुका है।",
+        wdHistoryTitle: "निकासी इतिहास (WD)",
+        wdEmptyHistory: (minPts, minUsd) => `अभी कोई निकासी नहीं है। कम से कम ${minPts} अंक ($${minUsd.toFixed(2)}) जमा करें और अपने TON वॉलेट में भेजें।`,
+        wdPendingStatus: "लंबित",
+        wdDestPrefix: "पता",
+        wdTxPrefix: "TX",
+        copyWdBtn: "WD विवरण कॉपी करें",
+        wdCopiedMsg: "WD विवरण क्लिपबोर्ड पर कॉपी हो गया।",
+        wdCopyErrMsg: "ऑटो-कॉपी विफल रही। इतिहास से मैन्युअल रूप से कॉपी करें।",
+        wdNeedWalletErr: "WD अनुरोध करने से पहले TON वॉलेट पता पेस्ट और सहेजें।",
+        wdNeedAdErr: (minAds) => `WD अनुरोध करने से पहले लकी रोल, गिफ़्ट बॉक्स या चेक-इन X2 में कम से कम ${minAds} विज्ञापन देखें।`,
+        wdMinErr: (minPts, minUsd) => `न्यूनतम निकासी ${minPts} अंक ($${minUsd.toFixed(2)} USD) है।`,
+        wdLowBalanceErr: "अपर्याप्त अंक शेष।",
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `${ptsStr} अंक ($${usdStr} / ${tonStr} TON) का WD अनुरोध दर्ज और भेजा गया!`,
+        adLoading: "विज्ञापन लोड हो रहा है...",
+        adClickFailMsg: "विज्ञापन पूरा नहीं हुआ या अभी उपलब्ध नहीं है। कृपया पुनः प्रयास करें।",
+        shareText: "Telegram पर Daily Reward Game खेलें और साथ मिलकर अंक कमाएं!"
+      },
+      pt: {
+        locale: "pt-BR",
+        hUnit: "h",
+        mUnit: "m",
+        sUnit: "s",
+        dUnit: "d",
+        langLabel: "🌐 Idioma",
+        playerLabel: "Jogador",
+        pointsPrefix: "Pontos",
+        navGame: "Jogo",
+        navDaily: "Diário",
+        navInvite: "Convidar",
+        navWallet: "Carteira",
+        miningTitle: "Mineração 1 Ano ($10.00)",
+        miningDesc: "Toque em Iniciar Mineração para minerar automaticamente. Atingir $10.00 (15.000 Pts) leva 365 dias e vai direto ao saldo principal.",
+        miningIdleBadge: "Pronto",
+        miningActiveBadge: "Minerando",
+        miningMinedLabel: "Minerado",
+        miningElapsedLabel: "Tempo / 365d",
+        miningProgressLabel: "Meta 1 Ano ($10.00)",
+        startMiningBtn: "Iniciar Mineração",
+        miningRunningBtn: "Minerando",
+        claimMiningBtn: "Enviar ao Saldo",
+        miningStartedMsg: "Mineração iniciada! O progresso corre por 365 dias até $10.00 (15.000 Pts) e vai direto ao saldo principal.",
+        miningAlreadyActiveMsg: "A mineração já está ativa.",
+        miningNothingToClaimMsg: "Ainda não há pontos minerados para resgatar.",
+        miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} pontos ($${usdStr}) enviados direto ao seu saldo principal!`,
+        cycleTapLabel: "Ciclo de Toques",
+        totalTapLabel: "Total de Toques",
+        cycleBarLabel: "Progresso para o Anúncio em Vídeo",
+        cycleRemain: (n) => `Faltam ${n} toques`,
+        cycleAdRequired: "É preciso assistir ao anúncio em vídeo!",
+        tapCoinMain: "TOCAR",
+        tapCoinSub: (pts) => `+${pts} Pts`,
+        arenaHint: (pts, bonus, maxAds) => `Toque no botão central • A cada 100 toques veja anúncio (+${bonus} Pts • ${maxAds}/dia)`,
+        lockTitle: "100 Toques Alcançados!",
+        lockDesc: (bonus, left, maxAds) => `Assista a um anúncio em vídeo para ganhar <strong>+${bonus} Pontos</strong> (${left}/${maxAds} restantes hoje), zerar o ciclo para 0/100 e continuar tocando.`,
+        lockLimitTitle: "Limite Diário de Vídeos Atingido",
+        lockLimitDesc: (maxAds, dur) => `Você assistiu a todos os ${maxAds}/${maxAds} vídeos de toque hoje. Próximo reset em <strong>${dur}</strong>.`,
+        openClickAdBtn: (bonus) => `Ver Vídeo (+${bonus} Pts) e Zerar para 0`,
+        clickAdLimitBtn: (dur) => `Reseta em ${dur}`,
+        dailyTitle: "Check-In Diário (7 Dias)",
+        dailyDesc: "Resgate X1 sem anúncio ou assista 1 anúncio para ganhar X2!",
+        dayLabel: (d) => `Dia ${d}`,
+        claimX1Btn: (pts) => `Resgatar X1 (+${pts} Pts)`,
+        claimX2Btn: (pts) => `Anúncio X2 (+${pts} Pts)`,
+        availableIn: (dur) => `Em ${dur}`,
+        dailyNotReady: "O check-in diário ainda não está disponível.",
+        dailyClosedMsg: "O anúncio não foi concluído ou não está disponível. A recompensa X2 não foi adicionada.",
+        dailySuccessMsg: (d, pts, mult) => `Dia ${d} (${mult}) resgatado! +${pts} pontos adicionados.`,
+        boxTitle: "Abrir Caixa de Presente",
+        boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} anúncios/dia • espera de ${cdSec}s por anúncio • pausa de ${breakMin}m a cada 10 caixas (+${pts} Pts).`,
+        boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Restantes`,
+        boxRewardTag: (pts) => `RECOMPENSA: +${pts} PTS`,
+        boxSubReady: (pts) => `Assista ao anúncio até o fim para abrir a caixa (+${pts} Pts)`,
+        boxSubWait: (dur) => `Próxima caixa disponível em ${dur}`,
+        openBoxBtn: (pts) => `Ver Anúncio e Abrir Caixa (+${pts} Pts)`,
+        boxWaitBtn: (dur) => `Aguarde ${dur}`,
+        boxBreakBtn: (dur) => `Pausa 30m (${dur})`,
+        boxLimitBtn: (dur) => `Reseta em ${dur}`,
+        boxNotReady: "A caixa ainda não está disponível.",
+        boxLimitMsg: (maxAds) => `Limite diário de ${maxAds}/${maxAds} caixas atingido.`,
+        boxBreakMsg: (dur) => `10 caixas abertas! Pausa de 30 minutos ativa (${dur} restantes).`,
+        boxCdMsg: (dur) => `Aguarde ${dur} antes de abrir a próxima caixa.`,
+        boxClosedMsg: "O anúncio não foi concluído ou não está disponível. A caixa não abriu.",
+        boxSuccessMsg: (pts) => `Caixa aberta! +${pts} pontos adicionados.`,
+        wheelTitle: "Roleta da Sorte Diária",
+        wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} anúncios/dia • espera de ${cdSec}s por anúncio • pausa de ${breakMin}m a cada 10 giros.`,
+        wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Restantes`,
+        wheelHubLabel: "GIRAR",
+        wheelLastWinLabel: "Último Prêmio da Roleta:",
+        wheelSpinBtn: (left) => `Ver Anúncio e Girar (${left} Restantes)`,
+        wheelWaitBtn: (dur) => `Aguarde ${dur}`,
+        wheelBreakBtn: (dur) => `Pausa 30m (${dur})`,
+        wheelNoRollsBtn: (dur) => `Reseta em ${dur}`,
+        wheelSpinningBtn: "Girando...",
+        wheelNoRollsMsg: "Limite de 20/20 giros de hoje esgotado. Volte após o reset.",
+        wheelBreakMsg: (dur) => `10 giros concluídos! Pausa de 30 minutos ativa (${dur} restantes).`,
+        wheelCdMsg: (dur) => `Aguarde ${dur} antes do próximo giro.`,
+        wheelClosedMsg: "O anúncio não foi concluído ou não está disponível. Giro não concedido.",
+        wheelWinMsg: (pts) => `A Roleta da Sorte premiou com +${pts} pontos!`,
+        inviteTitle: "Convidar Amigos",
+        inviteDesc: (pct) => `Compartilhe este link de convite do Telegram com amigos para ganhar um <strong>bônus de ${pct}% dos pontos</strong> da atividade deles.`,
+        shareInviteBtn: "Compartilhar Link de Convite",
+        copyInviteBtn: "Copiar Link",
+        shareOpening: "Abrindo menu de compartilhamento do Telegram...",
+        linkCopied: "Link de convite copiado para a área de transferência.",
+        copyManual: "Copie o link manualmente da caixa acima.",
+        walletTitle: "Endereço da Carteira TON",
+        walletDesc: "Cole o endereço da sua carteira TON de destino (ex.: Tonkeeper ou Carteira do Telegram).",
+        savedWalletLabel: "Endereço da Carteira Salvo",
+        walletNotSet: "Ainda não colado",
+        pasteWalletLabel: "Cole o Endereço da Carteira TON",
+        walletPlaceholder: "Cole o endereço da carteira (EQ... / UQ... / 0:...)",
+        saveWalletBtn: "Salvar Endereço da Carteira",
+        clearWalletBtn: "Limpar",
+        walletEmptyErr: "Cole o endereço da carteira TON primeiro.",
+        walletInvalidErr: "Formato de endereço TON inválido (use EQ..., UQ... ou 0:...).",
+        walletSavedMsg: "Endereço da carteira TON salvo!",
+        walletClearedMsg: "Endereço da carteira removido.",
+        convertTitle: (minUsd) => `Converter Pontos e Solicitar Saque (Mín. $${minUsd.toFixed(2)})`,
+        ratePill: (ptsRate, usdRate, minUsd) => `Taxa: ${ptsRate} Pts = $${usdRate.toFixed(2)} USD (TON) • Mín. Saque $${minUsd.toFixed(2)}`,
+        wdAdReqNeed: (minAds) => `Assista a ${minAds} anúncios na Roleta / Caixa / Check-in antes`,
+        wdInputPlaceholder: (minPts, minUsd) => `Mín. ${minPts} pts ($${minUsd.toFixed(2)})...`,
+        maxBtn: "MÁX",
+        previewUsdLabel: "Valor em USD",
+        submitWdBtn: "Solicitar Saque",
+        tonGateTitle: (tonAmt) => `Envie ${tonAmt} TON e Insira o TX Hash`,
+        tonGateDesc: (tonAmt) => `Envie <strong>${tonAmt} TON</strong> para este endereço e cole o hash da transação (TX Hash) abaixo para processar o saque:`,
+        copyTonAddrBtn: "Copiar Endereço",
+        openTonWalletBtn: (tonAmt) => `Enviar ${tonAmt} TON na Carteira`,
+        tonTxHashLabel: "Hash da Transação TON (TX Hash)",
+        tonTxHashPlaceholder: "Cole o TX hash (64 hex / base64 / link tonviewer)...",
+        confirmSentTonWdBtn: "Verificar TX Hash e Processar Saque",
+        tonAddrCopiedMsg: "Endereço de depósito TON copiado para a área de transferência.",
+        tonGateReadyMsg: (tonAmt) => `Envie ${tonAmt} TON para o endereço acima, cole seu TX hash e clique em "Verificar TX Hash e Processar Saque".`,
+        txHashRequiredErr: "Insira um hash de transação TON (TX hash) válido antes de processar o saque.",
+        txHashDuplicateErr: "Este TX hash já foi utilizado em uma solicitação de saque anterior.",
+        wdHistoryTitle: "Histórico de Saques (WD)",
+        wdEmptyHistory: (minPts, minUsd) => `Nenhum saque ainda. Acumule pelo menos ${minPts} pontos ($${minUsd.toFixed(2)}) para enviar à sua carteira TON.`,
+        wdPendingStatus: "Pendente",
+        wdDestPrefix: "Para",
+        wdTxPrefix: "TX",
+        copyWdBtn: "Copiar Detalhes do Saque",
+        wdCopiedMsg: "Detalhes do saque copiados para a área de transferência.",
+        wdCopyErrMsg: "Falha ao copiar automaticamente. Copie manualmente do histórico.",
+        wdNeedWalletErr: "Cole e salve o endereço da sua carteira TON antes de solicitar o saque.",
+        wdNeedAdErr: (minAds) => `Assista a pelo menos ${minAds} anúncios na Roleta da Sorte, Caixa de Presente ou Check-in X2 antes de solicitar o saque.`,
+        wdMinErr: (minPts, minUsd) => `O saque mínimo é de ${minPts} pontos ($${minUsd.toFixed(2)} USD).`,
+        wdLowBalanceErr: "Saldo de pontos insuficiente.",
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `Solicitação de saque de ${ptsStr} pontos ($${usdStr} / ${tonStr} TON) registrada e enviada!`,
+        adLoading: "Carregando anúncio...",
+        adClickFailMsg: "O anúncio não foi concluído ou não está disponível agora. Tente novamente.",
+        shareText: "Jogue Daily Reward Game no Telegram e ganhe pontos juntos!"
+      },
+      ur: {
+        locale: "ur-PK",
+        hUnit: "گھ",
+        mUnit: "م",
+        sUnit: "س",
+        dUnit: "د",
+        langLabel: "🌐 زبان",
+        playerLabel: "کھلاڑی",
+        pointsPrefix: "پوائنٹس",
+        navGame: "گیم",
+        navDaily: "روزانہ",
+        navInvite: "دعوت",
+        navWallet: "والیٹ",
+        miningTitle: "1 سالہ مائننگ ($10.00)",
+        miningDesc: "خودکار مائننگ کے لیے اسٹارٹ مائننگ دبائیں۔ $10.00 (15,000 پوائنٹس) میں 365 دن لگتے ہیں، اور حاصل شدہ پوائنٹس براہ راست مین بیلنس میں جاتے ہیں۔",
+        miningIdleBadge: "تیار",
+        miningActiveBadge: "جاری",
+        miningMinedLabel: "حاصل شدہ",
+        miningElapsedLabel: "گزرا / 365د",
+        miningProgressLabel: "1 سالہ ہدف ($10.00)",
+        startMiningBtn: "مائننگ شروع کریں",
+        miningRunningBtn: "مائننگ جاری ہے",
+        claimMiningBtn: "بیلنس میں لیں",
+        miningStartedMsg: "مائننگ شروع ہو گئی! $10.00 (15,000 پوائنٹس) کے لیے 365 دن کی پیشرفت براہ راست مین بیلنس میں جائے گی۔",
+        miningAlreadyActiveMsg: "مائننگ پہلے ہی چل رہی ہے۔",
+        miningNothingToClaimMsg: "کلیم کرنے کے لیے ابھی کوئی پوائنٹس تیار نہیں ہیں۔",
+        miningClaimedMsg: (ptsStr, usdStr) => `+${ptsStr} پوائنٹس ($${usdStr}) براہ راست مین بیلنس میں شامل ہو گئے!`,
+        cycleTapLabel: "ٹیپ سائیکل",
+        totalTapLabel: "کل ٹیپس",
+        cycleBarLabel: "ویڈیو اشتہار کی پیشرفت",
+        cycleRemain: (n) => `${n} ٹیپس باقی`,
+        cycleAdRequired: "ویڈیو اشتہار دیکھنا ضروری ہے!",
+        tapCoinMain: "ٹیپ",
+        tapCoinSub: (pts) => `+${pts} پوائنٹس`,
+        arenaHint: (pts, bonus, maxAds) => `درمیان کے بٹن پر ٹیپ کریں • ہر 100 ٹیپس پر اشتہار دیکھیں (+${bonus} پوائنٹس • ${maxAds}/دن)`,
+        lockTitle: "100 ٹیپس مکمل!",
+        lockDesc: (bonus, left, maxAds) => `<strong>+${bonus} پوائنٹس</strong> حاصل کرنے کے لیے ویڈیو اشتہار دیکھیں (آج ${left}/${maxAds} باقی)، ٹیپ سائیکل 0/100 پر ری سیٹ کریں اور کھیلتے رہیں۔`,
+        lockLimitTitle: "روزانہ ویڈیو حد مکمل",
+        lockLimitDesc: (maxAds, dur) => `آپ نے آج تمام ${maxAds}/${maxAds} ٹیپ ویڈیو اشتہارات دیکھ لیے ہیں۔ اگلی ری سیٹ <strong>${dur}</strong> میں ہوگی۔`,
+        openClickAdBtn: (bonus) => `ویڈیو دیکھیں (+${bonus} پوائنٹس) اور 0 پر ری سیٹ کریں`,
+        clickAdLimitBtn: (dur) => `${dur} میں ری سیٹ`,
+        dailyTitle: "روزانہ چیک ان (7 دن)",
+        dailyDesc: "بغیر اشتہار X1 انعام لیں، یا X2 انعام کے لیے 1 اشتہار دیکھیں!",
+        dayLabel: (d) => `دن ${d}`,
+        claimX1Btn: (pts) => `X1 حاصل کریں (+${pts} پوائنٹس)`,
+        claimX2Btn: (pts) => `اشتہار X2 (+${pts} پوائنٹس)`,
+        availableIn: (dur) => `${dur} میں`,
+        dailyNotReady: "روزانہ چیک ان ابھی دستیاب نہیں ہے۔",
+        dailyClosedMsg: "اشتہار مکمل نہیں ہوا یا دستیاب نہیں ہے۔ X2 انعام شامل نہیں کیا گیا۔",
+        dailySuccessMsg: (d, pts, mult) => `دن ${d} (${mult}) حاصل ہو گیا! +${pts} پوائنٹس شامل کیے گئے۔`,
+        boxTitle: "گفٹ باکس کھولیں",
+        boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} اشتہار/دن • فی اشتہار ${cdSec}س وقفہ • ہر 10 باکسز پر ${breakMin}م بریک (+${pts} پوائنٹس)۔`,
+        boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} باقی`,
+        boxRewardTag: (pts) => `انعام: +${pts} پوائنٹس`,
+        boxSubReady: (pts) => `باکس کھولنے کے لیے اشتہار مکمل دیکھیں (+${pts} پوائنٹس)`,
+        boxSubWait: (dur) => `اگلا باکس ${dur} میں دستیاب ہوگا`,
+        openBoxBtn: (pts) => `اشتہار دیکھیں اور باکس کھولیں (+${pts} پوائنٹس)`,
+        boxWaitBtn: (dur) => `${dur} انتظار کریں`,
+        boxBreakBtn: (dur) => `30م بریک (${dur})`,
+        boxLimitBtn: (dur) => `${dur} میں ری سیٹ`,
+        boxNotReady: "باکس ابھی دستیاب نہیں ہے۔",
+        boxLimitMsg: (maxAds) => `آج کی ${maxAds}/${maxAds} باکسز کی حد مکمل ہو گئی ہے۔`,
+        boxBreakMsg: (dur) => `10 باکسز کھل گئے! 30 منٹ کا بریک جاری ہے (${dur} باقی)۔`,
+        boxCdMsg: (dur) => `اگلا باکس کھولنے سے پہلے براہ کرم ${dur} انتظار کریں۔`,
+        boxClosedMsg: "اشتہار مکمل نہیں ہوا یا دستیاب نہیں ہے۔ باکس نہیں کھلا۔",
+        boxSuccessMsg: (pts) => `باکس کھل گیا! +${pts} پوائنٹس شامل کیے گئے۔`,
+        wheelTitle: "روزانہ لکی رول",
+        wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} اشتہار/دن • فی اشتہار ${cdSec}س وقفہ • ہر 10 رولز پر ${breakMin}م بریک۔`,
+        wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} باقی`,
+        wheelHubLabel: "رول",
+        wheelLastWinLabel: "آخری رول انعام:",
+        wheelSpinBtn: (left) => `اشتہار دیکھیں اور رول کریں (${left} باقی)`,
+        wheelWaitBtn: (dur) => `${dur} انتظار کریں`,
+        wheelBreakBtn: (dur) => `30م بریک (${dur})`,
+        wheelNoRollsBtn: (dur) => `${dur} میں ری سیٹ`,
+        wheelSpinningBtn: "رول ہو رہا ہے...",
+        wheelNoRollsMsg: "آج کے 20/20 رولز ختم ہو گئے ہیں۔ ری سیٹ کے بعد واپس آئیں۔",
+        wheelBreakMsg: (dur) => `10 رولز مکمل! 30 منٹ کا بریک جاری ہے (${dur} باقی)۔`,
+        wheelCdMsg: (dur) => `اگلے رول سے پہلے براہ کرم ${dur} انتظار کریں۔`,
+        wheelClosedMsg: "اشتہار مکمل نہیں ہوا یا دستیاب نہیں ہے۔ رول نہیں ملا۔",
+        wheelWinMsg: (pts) => `لکی رول میں +${pts} پوائنٹس جیتے!`,
+        inviteTitle: "دوستوں کو مدعو کریں",
+        inviteDesc: (pct) => `دوستوں کی سرگرمی سے <strong>${pct}% اضافی پوائنٹس بونس</strong> حاصل کرنے کے لیے یہ ٹیلیگرام دعوتی لنک شیئر کریں۔`,
+        shareInviteBtn: "دعوتی لنک شیئر کریں",
+        copyInviteBtn: "لنک کاپی کریں",
+        shareOpening: "ٹیلیگرام شیئر مینو کھل رہا ہے...",
+        linkCopied: "دعوتی لنک کلپ بورڈ پر کاپی ہو گیا۔",
+        copyManual: "اوپر دیے گئے باکس سے لنک دستی طور پر کاپی کریں۔",
+        walletTitle: "TON والیٹ ایڈریس",
+        walletDesc: "اپنا مطلوبہ TON والیٹ ایڈریس پیسٹ کریں (مثلاً Tonkeeper یا Telegram والیٹ)۔",
+        savedWalletLabel: "محفوظ شدہ والیٹ ایڈریس",
+        walletNotSet: "ابھی پیسٹ نہیں کیا گیا",
+        pasteWalletLabel: "TON والیٹ ایڈریس پیسٹ کریں",
+        walletPlaceholder: "والیٹ ایڈریس پیسٹ کریں (EQ... / UQ... / 0:...)",
+        saveWalletBtn: "والیٹ ایڈریس محفوظ کریں",
+        clearWalletBtn: "صاف کریں",
+        walletEmptyErr: "براہ کرم پہلے TON والیٹ ایڈریس پیسٹ کریں۔",
+        walletInvalidErr: "غلط TON والیٹ ایڈریس فارمیٹ (EQ...، UQ...، یا 0:... استعمال کریں)۔",
+        walletSavedMsg: "TON والیٹ ایڈریس محفوظ ہو گیا!",
+        walletClearedMsg: "والیٹ ایڈریس صاف کر دیا گیا۔",
+        convertTitle: (minUsd) => `پوائنٹس تبدیل کریں اور WD درخواست دیں (کم از کم $${minUsd.toFixed(2)})`,
+        ratePill: (ptsRate, usdRate, minUsd) => `شرح: ${ptsRate} پوائنٹس = $${usdRate.toFixed(2)} USD (TON) • کم از کم WD $${minUsd.toFixed(2)}`,
+        wdAdReqNeed: (minAds) => `پہلے رول / باکس / چیک ان میں ${minAds} اشتہارات دیکھیں`,
+        wdInputPlaceholder: (minPts, minUsd) => `کم از کم ${minPts} پوائنٹس ($${minUsd.toFixed(2)})...`,
+        maxBtn: "زیادہ سے زیادہ",
+        previewUsdLabel: "USD مالیت",
+        submitWdBtn: "WD درخواست دیں",
+        tonGateTitle: (tonAmt) => `${tonAmt} TON بھیجیں اور TX Hash درج کریں`,
+        tonGateDesc: (tonAmt) => `اس ایڈریس پر <strong>${tonAmt} TON</strong> بھیجیں، پھر WD پراسس کرنے کے لیے نیچے ٹرانزیکشن ہیش (TX Hash) پیسٹ کریں:`,
+        copyTonAddrBtn: "ایڈریس کاپی کریں",
+        openTonWalletBtn: (tonAmt) => `والیٹ میں ${tonAmt} TON بھیجیں`,
+        tonTxHashLabel: "TON ٹرانزیکشن ہیش (TX Hash)",
+        tonTxHashPlaceholder: "TX hash پیسٹ کریں (64 hex / base64 / tonviewer لنک)...",
+        confirmSentTonWdBtn: "TX Hash چیک کریں اور WD پراسس کریں",
+        tonAddrCopiedMsg: "TON ڈپازٹ ایڈریس کلپ بورڈ پر کاپی ہو گیا۔",
+        tonGateReadyMsg: (tonAmt) => `اوپر دیے گئے ایڈریس پر ${tonAmt} TON بھیجیں، اپنا TX hash پیسٹ کریں، پھر "TX Hash چیک کریں اور WD پراسس کریں" پر کلک کریں۔`,
+        txHashRequiredErr: "WD پراسس کرنے سے پہلے براہ کرم درست TON ٹرانزیکشن ہیش (TX hash) درج کریں۔",
+        txHashDuplicateErr: "یہ TX hash پہلے ہی پچھلی WD درخواست میں استعمال ہو چکا ہے۔",
+        wdHistoryTitle: "نکالنے کی تاریخ (WD)",
+        wdEmptyHistory: (minPts, minUsd) => `ابھی تک کوئی نکالنے کی درخواست نہیں ہے۔ کم از کم ${minPts} پوائنٹس ($${minUsd.toFixed(2)}) جمع کریں اور اپنے TON والیٹ میں بھیجیں۔`,
+        wdPendingStatus: "زیر التواء",
+        wdDestPrefix: "بنام",
+        wdTxPrefix: "TX",
+        copyWdBtn: "WD تفصیل کاپی کریں",
+        wdCopiedMsg: "WD تفصیل کلپ بورڈ پر کاپی ہو گئی۔",
+        wdCopyErrMsg: "خودکار کاپی ناکام رہی۔ ہسٹری سے دستی طور پر کاپی کریں۔",
+        wdNeedWalletErr: "WD درخواست دینے سے پہلے TON والیٹ ایڈریس پیسٹ اور محفوظ کریں۔",
+        wdNeedAdErr: (minAds) => `WD درخواست دینے سے پہلے لکی رول، گفٹ باکس یا چیک ان X2 میں کم از کم ${minAds} اشتہارات دیکھیں۔`,
+        wdMinErr: (minPts, minUsd) => `کم از کم نکالنے کی حد ${minPts} پوائنٹس ($${minUsd.toFixed(2)} USD) ہے۔`,
+        wdLowBalanceErr: "ناکافی پوائنٹس بیلنس۔",
+        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `${ptsStr} پوائنٹس ($${usdStr} / ${tonStr} TON) کی WD درخواست ریکارڈ اور بھیج دی گئی!`,
+        adLoading: "اشتہار لوڈ ہو رہا ہے...",
+        adClickFailMsg: "اشتہار مکمل نہیں ہوا یا ابھی دستیاب نہیں ہے۔ براہ کرم دوبارہ کوشش کریں۔",
+        shareText: "ٹیلیگرام پر Daily Reward Game کھیلیں اور مل کر پوائنٹس کمائیں!"
+      }
+    };
+
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    const HAIR_STYLES = [
-      { id: "bob_pink", label: "Bob Pink", imgSrc: "bob_pink.png" },
-      { id: "long_blue", label: "Panjang Biru", imgSrc: "long_blue.png" },
-      { id: "twin_gold", label: "Kuncir Emas", imgSrc: "twin_gold.png" },
-      { id: "short_violet", label: "Pendek Ungu", imgSrc: "short_violet.png" }
-    ];
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const playerId = tgUser && tgUser.id ? String(tgUser.id) : "guest";
 
-    const DIALOGUES = [
-      "Halo! Kamu nyentuh aku ya?",
-      "Gaya rambutku cocok nggak?",
-      "Jangan lupa istirahat sebentar ya~",
-      "Mau jalan ke ruangan lain?",
-      "Hehe, sentuh lagi dong!"
-    ];
+    function resolvePlayerName() {
+      if (tgUser) {
+        const first = tgUser.first_name ? String(tgUser.first_name).trim() : "";
+        const last = tgUser.last_name ? String(tgUser.last_name).trim() : "";
+        const full = `${first} ${last}`.trim();
+        if (full) return full;
+        if (tgUser.username) return `@${String(tgUser.username).trim()}`;
+      }
+      return playerId !== "guest" ? `Player ${playerId}` : "Player";
+    }
 
-    const ROOM_TEXT = {
-      dapur: "Aroma sarapan hangat tercium di dapur. Coba balik ke kamar untuk menyapa karakter!",
-      "ruang tamu": "Sofa empuk menanti di ruang tamu. Kembali ke kamar untuk berinteraksi dengan karakter.",
-      lantai2: "Angin sepoi-sepoi terasa di lantai 2. Karakter sedang menunggu di kamar.",
-      peta: "Peta rumah: Dapur • Kamar • Ruang Tamu • Lantai 2."
+    const playerName = resolvePlayerName();
+
+    function detectInitialLang() {
+      const savedLang = localStorage.getItem("daily_reward_game_lang");
+      if (savedLang && I18N[savedLang]) return savedLang;
+      const tgLang = (tgUser && tgUser.language_code ? tgUser.language_code : navigator.language || "en").toLowerCase();
+      if (tgLang.startsWith("ru")) return "ru";
+      if (tgLang.startsWith("id")) return "id";
+      if (tgLang.startsWith("hi")) return "hi";
+      if (tgLang.startsWith("pt")) return "pt";
+      if (tgLang.startsWith("ur")) return "ur";
+      return "en";
+    }
+
+    let currentLang = detectInitialLang();
+    function t() {
+      return I18N[currentLang] || I18N.en;
+    }
+
+    const STORAGE_KEY = `daily_reward_game_state_${playerId}`;
+
+    const defaultState = {
+      cycleClicks: 0,
+      totalClicks: 0,
+      adRequiredForClicks: false,
+      clickAdsUsedToday: 0,
+      clickAdWindowStartAt: 0,
+      points: 0,
+      adsWatched: 0,
+      wdAdsCount: 0,
+      miningActive: false,
+      miningStartedAt: 0,
+      miningElapsedMs: 0,
+      streakIndex: 0,
+      lastClaimAt: 0,
+      boxesUsedToday: 0,
+      boxBatchCount: 0,
+      boxBreakUntil: 0,
+      lastBoxAt: 0,
+      boxWindowStartAt: 0,
+      rollsUsedToday: 0,
+      rollBatchCount: 0,
+      rollBreakUntil: 0,
+      lastRollAt: 0,
+      rollWindowStartAt: 0,
+      lastWheelWin: null,
+      invitedCount: 0,
+      claimedFromRef: null,
+      walletAddress: "",
+      wdHistory: []
     };
 
-    const STORAGE_KEY = "my_waifu_hair_v1";
-    let currentRoom = "kamar";
-    let currentHairId = localStorage.getItem(STORAGE_KEY) || HAIR_STYLES[0].id;
-    let currentDialogue = "Sentuh karakter untuk menyapanya!";
-
-    function getHair() {
-      return HAIR_STYLES.find((h) => h.id === currentHairId) || HAIR_STYLES[0];
+    function roundPts(val) {
+      return Math.round((Number(val) + Number.EPSILON) * 10) / 10;
     }
 
-    function renderCharacterImage(hair) {
-      return `
-        <img
-          src="${hair.imgSrc}"
-          alt="Karakter ${hair.label}"
-        />
-      `;
+    function formatMiningPts(val) {
+      const num = Math.max(0, Number(val) || 0);
+      return num.toLocaleString(t().locale, {
+        minimumFractionDigits: num > 0 && num < 10 ? 2 : (num % 1 === 0 ? 0 : 1),
+        maximumFractionDigits: num > 0 && num < 10 ? 2 : 1
+      });
     }
 
-    function renderStage() {
-      const stage = document.getElementById("stage");
-      if (currentRoom !== "kamar") {
-        stage.innerHTML = `
-          <h1 class="room-title">${currentRoom}</h1>
-          <p class="room-subtitle">Eksplorasi ruangan</p>
-          <div class="room-info-card">${ROOM_TEXT[currentRoom] || ""}</div>
-        `;
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        const fallbackTon = parsed.walletAddress || (parsed.destinations && parsed.destinations.ton) || "";
+        return {
+          ...defaultState,
+          ...parsed,
+          clickAdsUsedToday: Math.max(0, Math.floor(Number(parsed.clickAdsUsedToday) || 0)),
+          clickAdWindowStartAt: Number(parsed.clickAdWindowStartAt) || 0,
+          points: roundPts(parsed.points || 0),
+          adsWatched: Math.max(0, Math.floor(Number(parsed.adsWatched) || 0)),
+          wdAdsCount: Math.max(0, Math.floor(Number(parsed.wdAdsCount) || 0)),
+          miningActive: Boolean(parsed.miningActive),
+          miningStartedAt: Number(parsed.miningStartedAt) || 0,
+          miningElapsedMs: Math.max(0, Math.min(MINING_DURATION_MS, Number(parsed.miningElapsedMs) || 0)),
+          invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
+          boxesUsedToday: Math.max(0, Math.floor(Number(parsed.boxesUsedToday) || 0)),
+          boxBatchCount: Math.max(0, Math.floor(Number(parsed.boxBatchCount) || 0)),
+          boxBreakUntil: Number(parsed.boxBreakUntil) || 0,
+          lastBoxAt: Number(parsed.lastBoxAt) || 0,
+          boxWindowStartAt: Number(parsed.boxWindowStartAt) || 0,
+          rollsUsedToday: Math.max(0, Math.floor(Number(parsed.rollsUsedToday) || 0)),
+          rollBatchCount: Math.max(0, Math.floor(Number(parsed.rollBatchCount) || 0)),
+          rollBreakUntil: Number(parsed.rollBreakUntil) || 0,
+          lastRollAt: Number(parsed.lastRollAt) || 0,
+          rollWindowStartAt: Number(parsed.rollWindowStartAt) || 0,
+          lastWheelWin: parsed.lastWheelWin !== undefined && parsed.lastWheelWin !== null ? Number(parsed.lastWheelWin) : null,
+          walletAddress: fallbackTon,
+          wdHistory: Array.isArray(parsed.wdHistory) ? parsed.wdHistory : []
+        };
+      } catch (e) {
+        return { ...defaultState };
+      }
+    }
+
+    const state = loadState();
+    let showWdAdRequirementNotice = false;
+    let pendingTonGatePoints = null;
+
+    function getMiningElapsedMs(now = Date.now()) {
+      let elapsed = Math.max(0, Number(state.miningElapsedMs) || 0);
+      if (state.miningActive && state.miningStartedAt > 0) {
+        elapsed += Math.max(0, now - state.miningStartedAt);
+      }
+      return Math.min(MINING_DURATION_MS, elapsed);
+    }
+
+    function getClaimableMiningPoints(now = Date.now()) {
+      const elapsed = getMiningElapsedMs(now);
+      return Math.min(MINING_TARGET_POINTS, elapsed * MINING_POINTS_PER_MS);
+    }
+
+    function formatMiningElapsed(ms) {
+      const tr = t();
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      return `${days}${tr.dUnit} ${String(hours).padStart(2, "0")}${tr.hUnit} ${String(mins).padStart(2, "0")}${tr.mUnit}`;
+    }
+
+    function syncClickAdWindow(now = Date.now()) {
+      if (!state.clickAdWindowStartAt || (now - state.clickAdWindowStartAt) >= CLICK_AD_RESET_MS) {
+        state.clickAdWindowStartAt = now;
+        state.clickAdsUsedToday = 0;
+      }
+    }
+
+    function checkClickAdAvailability(now = Date.now()) {
+      syncClickAdWindow(now);
+      if (state.clickAdsUsedToday >= CLICK_AD_DAILY_LIMIT) {
+        return {
+          allowed: false,
+          remainingMs: Math.max(0, CLICK_AD_RESET_MS - (now - state.clickAdWindowStartAt))
+        };
+      }
+      return { allowed: true, remainingMs: 0 };
+    }
+
+    function recordClickAdUse(now = Date.now()) {
+      syncClickAdWindow(now);
+      state.clickAdsUsedToday = (Number(state.clickAdsUsedToday) || 0) + 1;
+    }
+
+    if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
+      state.cycleClicks = CLICKS_PER_AD_CYCLE;
+      state.adRequiredForClicks = true;
+    }
+
+    function syncBoxWindow(now = Date.now()) {
+      if (!state.boxWindowStartAt || (now - state.boxWindowStartAt) >= BOX_RESET_MS) {
+        state.boxWindowStartAt = now;
+        state.boxesUsedToday = 0;
+        state.boxBatchCount = 0;
+        state.boxBreakUntil = 0;
+      }
+      if (state.boxBreakUntil && now >= state.boxBreakUntil) {
+        state.boxBreakUntil = 0;
+        state.boxBatchCount = 0;
+      }
+    }
+
+    function checkBoxAvailability(now = Date.now()) {
+      syncBoxWindow(now);
+      if (state.boxesUsedToday >= BOX_DAILY_LIMIT) {
+        return {
+          allowed: false,
+          reason: "limit",
+          remainingMs: Math.max(0, BOX_RESET_MS - (now - state.boxWindowStartAt))
+        };
+      }
+      if (state.boxBreakUntil && now < state.boxBreakUntil) {
+        return {
+          allowed: false,
+          reason: "break",
+          remainingMs: state.boxBreakUntil - now
+        };
+      }
+      if (state.lastBoxAt && (now - state.lastBoxAt) < BOX_AD_COOLDOWN_MS) {
+        return {
+          allowed: false,
+          reason: "cooldown",
+          remainingMs: BOX_AD_COOLDOWN_MS - (now - state.lastBoxAt)
+        };
+      }
+      return { allowed: true, reason: null, remainingMs: 0 };
+    }
+
+    function recordBoxUse(now = Date.now()) {
+      syncBoxWindow(now);
+      state.boxesUsedToday = (Number(state.boxesUsedToday) || 0) + 1;
+      state.lastBoxAt = now;
+      state.boxBatchCount = (Number(state.boxBatchCount) || 0) + 1;
+      if (state.boxBatchCount >= BOX_BATCH_LIMIT) {
+        state.boxBreakUntil = now + BOX_BATCH_BREAK_MS;
+      }
+    }
+
+    function syncRollWindow(now = Date.now()) {
+      if (!state.rollWindowStartAt || (now - state.rollWindowStartAt) >= ROLL_RESET_MS) {
+        state.rollWindowStartAt = now;
+        state.rollsUsedToday = 0;
+        state.rollBatchCount = 0;
+        state.rollBreakUntil = 0;
+      }
+      if (state.rollBreakUntil && now >= state.rollBreakUntil) {
+        state.rollBreakUntil = 0;
+        state.rollBatchCount = 0;
+      }
+    }
+
+    function checkRollAvailability(now = Date.now()) {
+      syncRollWindow(now);
+      if (state.rollsUsedToday >= ROLL_DAILY_LIMIT) {
+        return {
+          allowed: false,
+          reason: "limit",
+          remainingMs: Math.max(0, ROLL_RESET_MS - (now - state.rollWindowStartAt))
+        };
+      }
+      if (state.rollBreakUntil && now < state.rollBreakUntil) {
+        return {
+          allowed: false,
+          reason: "break",
+          remainingMs: state.rollBreakUntil - now
+        };
+      }
+      if (state.lastRollAt && (now - state.lastRollAt) < ROLL_AD_COOLDOWN_MS) {
+        return {
+          allowed: false,
+          reason: "cooldown",
+          remainingMs: ROLL_AD_COOLDOWN_MS - (now - state.lastRollAt)
+        };
+      }
+      return { allowed: true, reason: null, remainingMs: 0 };
+    }
+
+    function recordRollUse(now = Date.now()) {
+      syncRollWindow(now);
+      state.rollsUsedToday = (Number(state.rollsUsedToday) || 0) + 1;
+      state.lastRollAt = now;
+      state.rollBatchCount = (Number(state.rollBatchCount) || 0) + 1;
+      if (state.rollBatchCount >= ROLL_BATCH_LIMIT) {
+        state.rollBreakUntil = now + ROLL_BATCH_BREAK_MS;
+      }
+    }
+
+    syncClickAdWindow();
+    syncBoxWindow();
+    syncRollWindow();
+
+    const startParam = tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param
+      ? String(tg.initDataUnsafe.start_param)
+      : "";
+    if (startParam && startParam !== playerId && state.claimedFromRef !== startParam) {
+      state.claimedFromRef = startParam;
+      state.points = roundPts(state.points + 20);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function hasBackendConfigured() {
+      return Boolean(API_ENDPOINT && /^https?:\/\//i.test(API_ENDPOINT));
+    }
+
+    async function syncWithBackend({ earnedPoints = 0, adDelta = 0 } = {}) {
+      if (!hasBackendConfigured()) return null;
+      try {
+        const res = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "sync",
+            user_id: playerId,
+            first_name: playerName,
+            player_name: playerName,
+            referrer_id: startParam,
+            start_param: startParam,
+            points: state.points,
+            earned_points: earnedPoints,
+            ads_watched: state.adsWatched,
+            ad_delta: adDelta,
+            invited_count: state.invitedCount
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok && data.player) {
+          if (typeof data.player.invited_count === "number") {
+            state.invitedCount = Math.max(Number(state.invitedCount) || 0, data.player.invited_count);
+          }
+          if (typeof data.player.points === "number") {
+            state.points = roundPts(Math.max(Number(state.points) || 0, data.player.points));
+          }
+          if (typeof data.player.ads_watched === "number") {
+            state.adsWatched = Math.max(Number(state.adsWatched) || 0, data.player.ads_watched);
+          }
+          saveState();
+        }
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function notifyBackendWd(wdRecord) {
+      if (!hasBackendConfigured()) return;
+      try {
+        await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "wd_request",
+            user_id: playerId,
+            first_name: playerName,
+            player_name: playerName,
+            points: wdRecord.points,
+            amount: wdRecord.points,
+            usd_amount: wdRecord.usdAmount,
+            ton_amount: wdRecord.tonAmount,
+            wallet: wdRecord.address,
+            ton_fee_paid: WD_REQUIRED_TON_AMOUNT,
+            ton_fee_address: WD_REQUIRED_TON_ADDRESS,
+            tx_hash: wdRecord.txHash
+          })
+        });
+      } catch (e) {}
+    }
+
+    const langLabelEl = document.getElementById("langLabel");
+    const langBtns = document.querySelectorAll(".lang-btn");
+    const avatarInitialEl = document.getElementById("avatarInitial");
+    const playerLabelEl = document.getElementById("playerLabel");
+    const playerNameEl = document.getElementById("playerName");
+    const totalPointsBadgeEl = document.getElementById("totalPointsBadge");
+
+    const miningTitleTextEl = document.getElementById("miningTitleText");
+    const miningStatusPillEl = document.getElementById("miningStatusPill");
+    const miningDescTextEl = document.getElementById("miningDescText");
+    const miningMinedLabelEl = document.getElementById("miningMinedLabel");
+    const miningMinedValueEl = document.getElementById("miningMinedValue");
+    const miningElapsedLabelEl = document.getElementById("miningElapsedLabel");
+    const miningElapsedValueEl = document.getElementById("miningElapsedValue");
+    const miningProgressLabelEl = document.getElementById("miningProgressLabel");
+    const miningProgressPctEl = document.getElementById("miningProgressPct");
+    const miningProgressFillEl = document.getElementById("miningProgressFill");
+    const startMiningBtn = document.getElementById("startMiningBtn");
+    const claimMiningBtn = document.getElementById("claimMiningBtn");
+    const miningStatusMsgEl = document.getElementById("miningStatusMsg");
+
+    const cycleTapLabelEl = document.getElementById("cycleTapLabel");
+    const totalTapLabelEl = document.getElementById("totalTapLabel");
+    const cycleBarLabelEl = document.getElementById("cycleBarLabel");
+    const cycleCountValueEl = document.getElementById("cycleCountValue");
+    const totalClicksValueEl = document.getElementById("totalClicksValue");
+    const cycleRemainTextEl = document.getElementById("cycleRemainText");
+    const cycleFillEl = document.getElementById("cycleFill");
+    const arenaEl = document.getElementById("arena");
+    const targetEl = document.getElementById("target");
+    const tapCoinMainLabelEl = document.getElementById("tapCoinMainLabel");
+    const tapCoinSubLabelEl = document.getElementById("tapCoinSubLabel");
+    const arenaHintTextEl = document.getElementById("arenaHintText");
+    const arenaLockOverlayEl = document.getElementById("arenaLockOverlay");
+    const lockTitleTextEl = document.getElementById("lockTitleText");
+    const lockDescTextEl = document.getElementById("lockDescText");
+    const openClickAdBtn = document.getElementById("openClickAdBtn");
+
+    const dailyTitleTextEl = document.getElementById("dailyTitleText");
+    const dailyDescTextEl = document.getElementById("dailyDescText");
+    const streakGridEl = document.getElementById("streakGrid");
+    const claimDailyX1Btn = document.getElementById("claimDailyX1Btn");
+    const claimDailyX2Btn = document.getElementById("claimDailyX2Btn");
+    const dailyStatusEl = document.getElementById("dailyStatus");
+
+    const boxTitleTextEl = document.getElementById("boxTitleText");
+    const boxQuotaPillEl = document.getElementById("boxQuotaPill");
+    const boxDescTextEl = document.getElementById("boxDescText");
+    const boxVisualIconEl = document.getElementById("boxVisualIcon");
+    const boxRewardTagEl = document.getElementById("boxRewardTag");
+    const boxSubTextEl = document.getElementById("boxSubText");
+    const openBoxBtn = document.getElementById("openBoxBtn");
+    const boxStatusEl = document.getElementById("boxStatus");
+
+    const wheelTitleTextEl = document.getElementById("wheelTitleText");
+    const wheelQuotaPillEl = document.getElementById("wheelQuotaPill");
+    const wheelDescTextEl = document.getElementById("wheelDescText");
+    const wheelSvgEl = document.getElementById("wheelSvg");
+    const wheelSpinnerEl = document.getElementById("wheelSpinner");
+    const wheelHubLabelEl = document.getElementById("wheelHubLabel");
+    const wheelLastWinLabelEl = document.getElementById("wheelLastWinLabel");
+    const wheelLastWinValEl = document.getElementById("wheelLastWinVal");
+    const spinWheelBtn = document.getElementById("spinWheelBtn");
+    const wheelStatusEl = document.getElementById("wheelStatus");
+
+    const inviteTitleTextEl = document.getElementById("inviteTitleText");
+    const inviteDescTextEl = document.getElementById("inviteDescText");
+    const inviteLinkBoxEl = document.getElementById("inviteLinkBox");
+    const shareInviteBtn = document.getElementById("shareInviteBtn");
+    const copyInviteBtn = document.getElementById("copyInviteBtn");
+    const inviteStatusEl = document.getElementById("inviteStatus");
+
+    const walletTitleTextEl = document.getElementById("walletTitleText");
+    const walletDescTextEl = document.getElementById("walletDescText");
+    const savedWalletLabelEl = document.getElementById("savedWalletLabel");
+    const walletAddressTextEl = document.getElementById("walletAddressText");
+    const pasteWalletLabelEl = document.getElementById("pasteWalletLabel");
+    const walletPasteInputEl = document.getElementById("walletPasteInput");
+    const saveWalletBtn = document.getElementById("saveWalletBtn");
+    const clearWalletBtn = document.getElementById("clearWalletBtn");
+    const walletStatusMsgEl = document.getElementById("walletStatusMsg");
+
+    const convertTitleTextEl = document.getElementById("convertTitleText");
+    const rateInfoPillEl = document.getElementById("rateInfoPill");
+    const wdAdReqPillEl = document.getElementById("wdAdReqPill");
+    const wdAdReqTextEl = document.getElementById("wdAdReqText");
+    const wdAdReqCountEl = document.getElementById("wdAdReqCount");
+    const wdPointsInputEl = document.getElementById("wdPointsInput");
+    const maxPointsBtn = document.getElementById("maxPointsBtn");
+    const previewUsdLabelEl = document.getElementById("previewUsdLabel");
+    const previewUsdValueEl = document.getElementById("previewUsdValue");
+    const submitWdBtn = document.getElementById("submitWdBtn");
+    const tonGateBoxEl = document.getElementById("tonGateBox");
+    const tonGateTitleTextEl = document.getElementById("tonGateTitleText");
+    const tonGateDescTextEl = document.getElementById("tonGateDescText");
+    const tonGateAddrTextEl = document.getElementById("tonGateAddrText");
+    const copyTonGateAddrBtn = document.getElementById("copyTonGateAddrBtn");
+    const openTonWalletBtn = document.getElementById("openTonWalletBtn");
+    const tonTxHashLabelEl = document.getElementById("tonTxHashLabel");
+    const tonTxHashInputEl = document.getElementById("tonTxHashInput");
+    const confirmSentTonWdBtn = document.getElementById("confirmSentTonWdBtn");
+    const wdStatusMsgEl = document.getElementById("wdStatusMsg");
+    const wdHistoryTitleTextEl = document.getElementById("wdHistoryTitleText");
+    const wdHistoryListEl = document.getElementById("wdHistoryList");
+
+    playerNameEl.textContent = playerName;
+    const cleanInitialChar = playerName.replace(/^@/, "").trim()[0] || "P";
+    avatarInitialEl.textContent = cleanInitialChar.toUpperCase();
+
+    const inviteUrl = `https://t.me/${BOT_USERNAME}/${APP_SHORT_NAME}?startapp=${encodeURIComponent(playerId)}`;
+    inviteLinkBoxEl.textContent = inviteUrl;
+    tonGateAddrTextEl.textContent = WD_REQUIRED_TON_ADDRESS;
+
+    let wheelRotationDeg = 0;
+    let isWheelSpinning = false;
+    let isAdLoading = false;
+    let isBoxAdLoading = false;
+
+    function initInAppInterstitial() {
+      const fn = window[MONETAG_SDK_FN];
+      if (typeof fn !== "function") return false;
+      try {
+        fn({
+          type: "inApp",
+          inAppSettings: {
+            frequency: 2,
+            capping: 0.25,
+            interval: 90,
+            timeout: 20,
+            everyPage: false
+          }
+        });
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    if (!initInAppInterstitial()) {
+      let inAppRetryCount = 0;
+      const inAppRetryTimer = setInterval(() => {
+        inAppRetryCount += 1;
+        if (initInAppInterstitial() || inAppRetryCount >= 20) {
+          clearInterval(inAppRetryTimer);
+        }
+      }, 500);
+    }
+
+    function showMonetagRewardedInterstitial() {
+      const fn = window[MONETAG_SDK_FN];
+      if (typeof fn !== "function") {
+        return Promise.reject(new Error("MONETAG_SDK_NOT_READY"));
+      }
+      return Promise.resolve(fn());
+    }
+
+    function showMonetagRewardedPopup() {
+      const fn = window[MONETAG_SDK_FN];
+      if (typeof fn !== "function") {
+        return Promise.reject(new Error("MONETAG_SDK_NOT_READY"));
+      }
+      return Promise.resolve(fn("pop"));
+    }
+
+    function renderClickLockUI() {
+      const tr = t();
+      const avail = checkClickAdAvailability();
+      const left = Math.max(0, CLICK_AD_DAILY_LIMIT - state.clickAdsUsedToday);
+
+      if (!state.adRequiredForClicks) {
+        arenaLockOverlayEl.classList.remove("open");
         return;
       }
 
-      const hair = getHair();
-      const buttonsHtml = HAIR_STYLES.map(
-        (item) => `
-          <button
-            class="hair-btn ${item.id === currentHairId ? "active" : ""}"
-            onclick="changeHair('${item.id}')"
-          >${item.label}</button>
-        `
-      ).join("");
+      arenaLockOverlayEl.classList.add("open");
+      if (!avail.allowed) {
+        const dur = formatDuration(avail.remainingMs);
+        lockTitleTextEl.textContent = tr.lockLimitTitle;
+        lockDescTextEl.innerHTML = tr.lockLimitDesc(CLICK_AD_DAILY_LIMIT, dur);
+        openClickAdBtn.disabled = true;
+        openClickAdBtn.textContent = tr.clickAdLimitBtn(dur);
+        return;
+      }
 
-      stage.innerHTML = `
-        <h1 class="room-title">KAMAR TIDUR</h1>
-        <p class="room-subtitle">Sentuh karakter untuk menyapanya!</p>
-        <div class="speech-bubble" id="speechBubble">${currentDialogue}</div>
-        <div class="char-wrapper" id="charWrapper" onclick="tapCharacter()">
-          ${renderCharacterImage(hair)}
-        </div>
-        <div class="hair-controls">${buttonsHtml}</div>
-      `;
+      lockTitleTextEl.textContent = tr.lockTitle;
+      lockDescTextEl.innerHTML = tr.lockDesc(CLICK_CYCLE_AD_BONUS, left, CLICK_AD_DAILY_LIMIT);
+      openClickAdBtn.disabled = isAdLoading;
+      openClickAdBtn.textContent = isAdLoading
+        ? tr.adLoading
+        : tr.openClickAdBtn(CLICK_CYCLE_AD_BONUS);
     }
 
-    function tapCharacter() {
-      const idx = Math.floor(Math.random() * DIALOGUES.length);
-      currentDialogue = DIALOGUES[idx];
+    async function runRewardedAd(onSuccess, onFail) {
+      if (isAdLoading) return false;
+      isAdLoading = true;
+      renderClickLockUI();
 
-      if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.impactOccurred("light");
-      }
-
-      const bubble = document.getElementById("speechBubble");
-      const wrapper = document.getElementById("charWrapper");
-
-      if (bubble) {
-        bubble.textContent = currentDialogue;
-        bubble.classList.remove("pop");
-        void bubble.offsetWidth;
-        bubble.classList.add("pop");
-      }
-
-      if (wrapper) {
-        wrapper.classList.remove("bounce");
-        void wrapper.offsetWidth;
-        wrapper.classList.add("bounce");
+      try {
+        await showMonetagRewardedInterstitial();
+        state.adsWatched = (Number(state.adsWatched) || 0) + 1;
+        state.wdAdsCount = (Number(state.wdAdsCount) || 0) + 1;
+        if (state.wdAdsCount >= MIN_WD_ADS) {
+          showWdAdRequirementNotice = false;
+        }
+        if (typeof onSuccess === "function") onSuccess();
+        return true;
+      } catch (err) {
+        if (typeof onFail === "function") onFail(err);
+        return false;
+      } finally {
+        isAdLoading = false;
+        renderClickLockUI();
       }
     }
 
-    function changeHair(hairId) {
-      currentHairId = hairId;
-      localStorage.setItem(STORAGE_KEY, hairId);
-      if (tg && tg.HapticFeedback) {
-        tg.HapticFeedback.selectionChanged();
-      }
+    async function runBoxPopupAd(onSuccess, onFail) {
+      if (isBoxAdLoading) return false;
+      isBoxAdLoading = true;
+      renderBoxUI();
 
-      currentDialogue = `Ganti ke gaya ${getHair().label}!`;
-      const wrapper = document.getElementById("charWrapper");
-      if (wrapper) {
-        wrapper.style.opacity = "0";
-        setTimeout(() => {
-          renderStage();
-          const nextWrapper = document.getElementById("charWrapper");
-          if (nextWrapper) nextWrapper.style.opacity = "1";
-        }, 200);
-      } else {
-        renderStage();
+      try {
+        await showMonetagRewardedPopup();
+        state.adsWatched = (Number(state.adsWatched) || 0) + 1;
+        state.wdAdsCount = (Number(state.wdAdsCount) || 0) + 1;
+        if (state.wdAdsCount >= MIN_WD_ADS) {
+          showWdAdRequirementNotice = false;
+        }
+        if (typeof onSuccess === "function") onSuccess();
+        return true;
+      } catch (err) {
+        if (typeof onFail === "function") onFail(err);
+        return false;
+      } finally {
+        isBoxAdLoading = false;
+        renderBoxUI();
       }
     }
 
-    function setRoom(roomName) {
-      currentRoom = roomName;
-      document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.room === roomName);
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180;
+      return {
+        x: cx + r * Math.cos(rad),
+        y: cy + r * Math.sin(rad)
+      };
+    }
+
+    function buildWheelSvg() {
+      const n = WHEEL_SEGMENTS.length;
+      const step = 360 / n;
+      const cx = 100;
+      const cy = 100;
+      const r = 98;
+      let html = "";
+
+      WHEEL_SEGMENTS.forEach((seg, idx) => {
+        const startAngle = idx * step;
+        const endAngle = startAngle + step;
+        const p1 = polarToCartesian(cx, cy, r, startAngle);
+        const p2 = polarToCartesian(cx, cy, r, endAngle);
+        const midAngle = startAngle + step / 2;
+        const labelPos = polarToCartesian(cx, cy, 66, midAngle);
+
+        html += `
+          <path
+            d="M ${cx} ${cy} L ${p1.x.toFixed(2)} ${p1.y.toFixed(2)} A ${r} ${r} 0 0 1 ${p2.x.toFixed(2)} ${p2.y.toFixed(2)} Z"
+            fill="${seg.color}"
+            stroke="rgba(255,255,255,0.28)"
+            stroke-width="1.2"
+          />
+          <text
+            x="${labelPos.x.toFixed(2)}"
+            y="${labelPos.y.toFixed(2)}"
+            fill="#ffffff"
+            font-size="11.5"
+            font-weight="900"
+            text-anchor="middle"
+            dominant-baseline="middle"
+            transform="rotate(${midAngle.toFixed(2)} ${labelPos.x.toFixed(2)} ${labelPos.y.toFixed(2)})"
+          >+${seg.points}</text>
+        `;
       });
-      renderStage();
+
+      wheelSvgEl.innerHTML = html;
     }
 
-    renderStage();
+    function pickWeightedSegmentIndex() {
+      const totalWeight = WHEEL_SEGMENTS.reduce((acc, s) => acc + s.weight, 0);
+      let r = Math.random() * totalWeight;
+      for (let i = 0; i < WHEEL_SEGMENTS.length; i++) {
+        r -= WHEEL_SEGMENTS[i].weight;
+        if (r <= 0) return i;
+      }
+      return 0;
+    }
+
+    function formatInt(num) {
+      return Number(num || 0).toLocaleString(t().locale);
+    }
+
+    function formatPoints(pts) {
+      const clean = roundPts(pts);
+      return clean.toLocaleString(t().locale, {
+        minimumFractionDigits: clean % 1 === 0 ? 0 : 1,
+        maximumFractionDigits: 1
+      });
+    }
+
+    function isValidTonAddress(addr) {
+      const clean = String(addr || "").trim();
+      const friendlyRegex = /^(EQ|UQ)[A-Za-z0-9_-]{46}$/;
+      const rawRegex = /^-?[0-9]:[a-fA-F0-9]{64}$/;
+      return friendlyRegex.test(clean) || rawRegex.test(clean);
+    }
+
+    function normalizeTxHash(raw) {
+      const val = String(raw || "").trim();
+      if (!val) return "";
+      const hexMatch = val.match(/\b([a-fA-F0-9]{64})\b/);
+      if (hexMatch) return hexMatch[1].toLowerCase();
+      if (/^[A-Za-z0-9+/_-]{43,68}={0,2}$/.test(val)) return val;
+      return "";
+    }
+
+    function isDuplicateTxHash(txHash) {
+      const target = txHash.toLowerCase();
+      return state.wdHistory.some((item) => String(item.txHash || "").toLowerCase() === target);
+    }
+
+    function formatDuration(ms) {
+      const tr = t();
+      const totalSec = Math.max(0, Math.floor(ms / 1000));
+      const hours = Math.floor(totalSec / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      return `${String(hours).padStart(2, "0")}${tr.hUnit} ${String(mins).padStart(2, "0")}${tr.mUnit} ${String(secs).padStart(2, "0")}${tr.sUnit}`;
+    }
+
+    function pointsToUsd(pts) {
+      return pts / POINTS_PER_USD;
+    }
+
+    function pointsToTon(pts) {
+      return pointsToUsd(pts) / TON_PRICE_USD;
+    }
+
+    function updateConvertPreview() {
+      const rawVal = Number(wdPointsInputEl.value || 0);
+      const validPts = Number.isFinite(rawVal) && rawVal > 0 ? Math.floor(rawVal) : 0;
+      const usdVal = pointsToUsd(validPts);
+      previewUsdValueEl.textContent = `$${usdVal.toFixed(2)} USD`;
+    }
+
+    function applyStaticTranslations() {
+      const tr = t();
+      document.documentElement.lang = currentLang;
+
+      langLabelEl.textContent = tr.langLabel;
+      langBtns.forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-lang") === currentLang);
+      });
+
+      playerLabelEl.textContent = tr.playerLabel;
+      document.querySelectorAll(".nav-label").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key && tr[key]) el.textContent = tr[key];
+      });
+
+      miningTitleTextEl.textContent = tr.miningTitle;
+      miningDescTextEl.textContent = tr.miningDesc;
+      miningMinedLabelEl.textContent = tr.miningMinedLabel;
+      miningElapsedLabelEl.textContent = tr.miningElapsedLabel;
+      miningProgressLabelEl.textContent = tr.miningProgressLabel;
+      claimMiningBtn.textContent = tr.claimMiningBtn;
+
+      cycleTapLabelEl.textContent = tr.cycleTapLabel;
+      totalTapLabelEl.textContent = tr.totalTapLabel;
+      cycleBarLabelEl.textContent = tr.cycleBarLabel;
+      tapCoinMainLabelEl.textContent = tr.tapCoinMain;
+      tapCoinSubLabelEl.textContent = tr.tapCoinSub(formatPoints(POINTS_PER_CLICK));
+      arenaHintTextEl.textContent = tr.arenaHint(formatPoints(POINTS_PER_CLICK), CLICK_CYCLE_AD_BONUS, CLICK_AD_DAILY_LIMIT);
+      openClickAdBtn.textContent = tr.openClickAdBtn(CLICK_CYCLE_AD_BONUS);
+
+      dailyTitleTextEl.textContent = tr.dailyTitle;
+      dailyDescTextEl.textContent = tr.dailyDesc;
+
+      boxTitleTextEl.textContent = tr.boxTitle;
+      boxDescTextEl.textContent = tr.boxDesc(
+        BOX_DAILY_LIMIT,
+        Math.round(BOX_AD_COOLDOWN_MS / 1000),
+        Math.round(BOX_BATCH_BREAK_MS / 60000),
+        BOX_REWARD_POINTS
+      );
+      boxRewardTagEl.textContent = tr.boxRewardTag(BOX_REWARD_POINTS);
+
+      wheelTitleTextEl.textContent = tr.wheelTitle;
+      wheelDescTextEl.textContent = tr.wheelDesc(
+        ROLL_DAILY_LIMIT,
+        Math.round(ROLL_AD_COOLDOWN_MS / 1000),
+        Math.round(ROLL_BATCH_BREAK_MS / 60000)
+      );
+      wheelHubLabelEl.textContent = tr.wheelHubLabel;
+      wheelLastWinLabelEl.textContent = tr.wheelLastWinLabel;
+      wheelLastWinValEl.textContent = state.lastWheelWin !== null
+        ? `+${formatPoints(state.lastWheelWin)} ${tr.pointsPrefix}`
+        : "-";
+
+      const pctRef = Math.round(REF_COMMISSION_RATE * 100);
+      inviteTitleTextEl.textContent = tr.inviteTitle;
+      inviteDescTextEl.innerHTML = tr.inviteDesc(pctRef);
+      shareInviteBtn.textContent = tr.shareInviteBtn;
+      copyInviteBtn.textContent = tr.copyInviteBtn;
+
+      walletTitleTextEl.textContent = tr.walletTitle;
+      walletDescTextEl.textContent = tr.walletDesc;
+      savedWalletLabelEl.textContent = tr.savedWalletLabel;
+      pasteWalletLabelEl.textContent = tr.pasteWalletLabel;
+      walletPasteInputEl.placeholder = tr.walletPlaceholder;
+      saveWalletBtn.textContent = tr.saveWalletBtn;
+      clearWalletBtn.textContent = tr.clearWalletBtn;
+
+      convertTitleTextEl.textContent = tr.convertTitle(MIN_WD_USD);
+      rateInfoPillEl.textContent = tr.ratePill(formatInt(POINTS_PER_USD), 1.00, MIN_WD_USD);
+      wdPointsInputEl.placeholder = tr.wdInputPlaceholder(formatInt(MIN_WD_POINTS), MIN_WD_USD);
+      maxPointsBtn.textContent = tr.maxBtn;
+      previewUsdLabelEl.textContent = tr.previewUsdLabel;
+      submitWdBtn.textContent = tr.submitWdBtn;
+      tonGateTitleTextEl.textContent = tr.tonGateTitle(WD_REQUIRED_TON_AMOUNT);
+      tonGateDescTextEl.innerHTML = tr.tonGateDesc(WD_REQUIRED_TON_AMOUNT);
+      copyTonGateAddrBtn.textContent = tr.copyTonAddrBtn;
+      openTonWalletBtn.textContent = tr.openTonWalletBtn(WD_REQUIRED_TON_AMOUNT);
+      tonTxHashLabelEl.textContent = tr.tonTxHashLabel;
+      tonTxHashInputEl.placeholder = tr.tonTxHashPlaceholder;
+      confirmSentTonWdBtn.textContent = tr.confirmSentTonWdBtn;
+      wdHistoryTitleTextEl.textContent = tr.wdHistoryTitle;
+    }
+
+    function renderMiningUI(now = Date.now()) {
+      const tr = t();
+      const elapsed = getMiningElapsedMs(now);
+      const claimablePts = getClaimableMiningPoints(now);
+      const claimableUsd = pointsToUsd(claimablePts);
+      const pct = Math.min(100, (elapsed / MINING_DURATION_MS) * 100);
+
+      miningStatusPillEl.textContent = state.miningActive ? tr.miningActiveBadge : tr.miningIdleBadge;
+      miningMinedValueEl.textContent = `${formatMiningPts(claimablePts)} ${tr.pointsPrefix} ($${claimableUsd.toFixed(2)})`;
+      miningElapsedValueEl.textContent = formatMiningElapsed(elapsed);
+      miningProgressPctEl.textContent = `${pct.toFixed(2)}%`;
+      miningProgressFillEl.style.width = `${pct}%`;
+
+      startMiningBtn.disabled = Boolean(state.miningActive);
+      startMiningBtn.textContent = state.miningActive ? tr.miningRunningBtn : tr.startMiningBtn;
+      claimMiningBtn.disabled = claimablePts < 0.1;
+    }
+
+    function renderDailyCheckInUI() {
+      const tr = t();
+      const currentReward = getCurrentDayReward();
+      const x1Pts = currentReward.amount;
+      const x2Pts = currentReward.amount * DAILY_X2_MULTIPLIER;
+      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+
+      if (remaining > 0) {
+        const dur = formatDuration(remaining);
+        claimDailyX1Btn.disabled = true;
+        claimDailyX2Btn.disabled = true;
+        claimDailyX1Btn.textContent = tr.availableIn(dur);
+        claimDailyX2Btn.textContent = tr.availableIn(dur);
+      } else {
+        claimDailyX1Btn.disabled = isAdLoading;
+        claimDailyX2Btn.disabled = isAdLoading;
+        claimDailyX1Btn.textContent = tr.claimX1Btn(x1Pts);
+        claimDailyX2Btn.textContent = tr.claimX2Btn(x2Pts);
+      }
+    }
+
+    function renderBoxUI() {
+      const tr = t();
+      const avail = checkBoxAvailability();
+      const left = Math.max(0, BOX_DAILY_LIMIT - state.boxesUsedToday);
+      boxQuotaPillEl.textContent = tr.boxQuotaLeft(left, BOX_DAILY_LIMIT);
+
+      if (avail.allowed) {
+        boxVisualIconEl.textContent = "🎁";
+        boxSubTextEl.textContent = tr.boxSubReady(BOX_REWARD_POINTS);
+        openBoxBtn.disabled = isBoxAdLoading;
+        openBoxBtn.textContent = isBoxAdLoading ? tr.adLoading : tr.openBoxBtn(BOX_REWARD_POINTS);
+        return;
+      }
+
+      const dur = formatDuration(avail.remainingMs);
+      if (avail.reason === "limit") {
+        boxVisualIconEl.textContent = "📦";
+        boxSubTextEl.textContent = tr.boxSubWait(dur);
+        openBoxBtn.disabled = true;
+        openBoxBtn.textContent = tr.boxLimitBtn(dur);
+      } else if (avail.reason === "break") {
+        boxVisualIconEl.textContent = "⏳";
+        boxSubTextEl.textContent = tr.boxBreakMsg(dur);
+        openBoxBtn.disabled = true;
+        openBoxBtn.textContent = tr.boxBreakBtn(dur);
+      } else {
+        boxVisualIconEl.textContent = "📦";
+        boxSubTextEl.textContent = tr.boxSubWait(dur);
+        openBoxBtn.disabled = true;
+        openBoxBtn.textContent = tr.boxWaitBtn(dur);
+      }
+    }
+
+    function renderWheelUI() {
+      const tr = t();
+      const avail = checkRollAvailability();
+      const rollsLeft = Math.max(0, ROLL_DAILY_LIMIT - state.rollsUsedToday);
+
+      wheelQuotaPillEl.textContent = tr.wheelQuotaLeft(rollsLeft, ROLL_DAILY_LIMIT);
+      wheelLastWinValEl.textContent = state.lastWheelWin !== null
+        ? `+${formatPoints(state.lastWheelWin)} ${tr.pointsPrefix}`
+        : "-";
+
+      if (isWheelSpinning) {
+        spinWheelBtn.disabled = true;
+        spinWheelBtn.textContent = tr.wheelSpinningBtn;
+        return;
+      }
+
+      if (avail.allowed) {
+        spinWheelBtn.disabled = isAdLoading;
+        spinWheelBtn.textContent = isAdLoading ? tr.adLoading : tr.wheelSpinBtn(rollsLeft);
+        return;
+      }
+
+      const dur = formatDuration(avail.remainingMs);
+      if (avail.reason === "limit") {
+        spinWheelBtn.disabled = true;
+        spinWheelBtn.textContent = tr.wheelNoRollsBtn(dur);
+      } else if (avail.reason === "break") {
+        spinWheelBtn.disabled = true;
+        spinWheelBtn.textContent = tr.wheelBreakBtn(dur);
+      } else {
+        spinWheelBtn.disabled = true;
+        spinWheelBtn.textContent = tr.wheelWaitBtn(dur);
+      }
+    }
+
+    function startWheelSpinAfterAd() {
+      const tr = t();
+      if (isWheelSpinning) return;
+
+      isWheelSpinning = true;
+      recordRollUse();
+      renderWheelUI();
+      saveState();
+
+      const segIdx = pickWeightedSegmentIndex();
+      const chosenSeg = WHEEL_SEGMENTS[segIdx];
+      const step = 360 / WHEEL_SEGMENTS.length;
+      const segCenter = segIdx * step + step / 2;
+      const jitter = (Math.random() - 0.5) * (step * 0.45);
+      const targetAngleMod = (360 - ((segCenter + jitter) % 360)) % 360;
+      const currentMod = ((wheelRotationDeg % 360) + 360) % 360;
+      const deltaToTarget = (targetAngleMod - currentMod + 360) % 360;
+
+      wheelRotationDeg += 360 * 5 + deltaToTarget;
+      wheelSpinnerEl.style.transform = `rotate(${wheelRotationDeg}deg)`;
+
+      setTimeout(() => {
+        state.points = roundPts(state.points + chosenSeg.points);
+        state.lastWheelWin = chosenSeg.points;
+        isWheelSpinning = false;
+        wheelStatusEl.classList.remove("err");
+        wheelStatusEl.textContent = tr.wheelWinMsg(formatPoints(chosenSeg.points));
+        renderAll();
+        syncWithBackend({ earnedPoints: chosenSeg.points, adDelta: 1 });
+      }, 3850);
+    }
+
+    function renderWdHistory() {
+      const tr = t();
+      if (!state.wdHistory.length) {
+        wdHistoryListEl.innerHTML = `<div style="font-size:13px; color:#94a3b8;">${tr.wdEmptyHistory(formatInt(MIN_WD_POINTS), MIN_WD_USD)}</div>`;
+        return;
+      }
+
+      wdHistoryListEl.innerHTML = state.wdHistory
+        .map((item, idx) => {
+          const destText = item.address || item.destination || "-";
+          const shortAddr = destText.length > 22
+            ? `${destText.slice(0, 10)}...${destText.slice(-10)}`
+            : destText;
+          const usdLabel = item.usdAmount ? `$${item.usdAmount} • ` : "";
+          const txStr = String(item.txHash || "");
+          const shortTx = txStr.length > 18 ? `${txStr.slice(0, 8)}...${txStr.slice(-8)}` : txStr;
+          const txLine = shortTx ? ` • ${tr.wdTxPrefix}: ${shortTx}` : "";
+          return `
+            <div class="wd-item">
+              <div class="wd-item-top">
+                <strong>${formatInt(item.points)} ${tr.pointsPrefix} → ${usdLabel}${item.tonAmount} TON</strong>
+                <span class="wd-badge">${tr.wdPendingStatus}</span>
+              </div>
+              <div class="wd-addr-short">${tr.wdDestPrefix}: ${shortAddr}${txLine} • ${item.dateText}</div>
+              <button class="btn-mini copy-wd-btn" data-wd-index="${idx}" type="button">${tr.copyWdBtn}</button>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.querySelectorAll(".copy-wd-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const i = Number(btn.getAttribute("data-wd-index"));
+          const rec = state.wdHistory[i];
+          if (!rec) return;
+          const destText = rec.address || rec.destination || "-";
+          const usdPart = rec.usdAmount ? ` ($${rec.usdAmount} USD)` : "";
+          const txPart = rec.txHash ? ` | TX: ${rec.txHash}` : "";
+          const summary = `WD Daily Reward Game | ${tr.playerLabel}: ${playerName} (${playerId}) | ${tr.pointsPrefix}: ${rec.points} | TON: ${rec.tonAmount}${usdPart} | ${tr.walletTitle}: ${destText}${txPart} | ${rec.dateText}`;
+          try {
+            await navigator.clipboard.writeText(summary);
+            wdStatusMsgEl.classList.remove("err");
+            wdStatusMsgEl.textContent = tr.wdCopiedMsg;
+          } catch (e) {
+            wdStatusMsgEl.classList.add("err");
+            wdStatusMsgEl.textContent = tr.wdCopyErrMsg;
+          }
+        });
+      });
+    }
+
+    function getCurrentDayReward() {
+      const idx = Math.max(0, Math.min(DAILY_REWARDS.length - 1, state.streakIndex % DAILY_REWARDS.length));
+      return { dayNumber: idx + 1, amount: DAILY_REWARDS[idx] };
+    }
+
+    function renderStreakGrid() {
+      const tr = t();
+      const canClaimNow = COOLDOWN_MS - (Date.now() - state.lastClaimAt) <= 0;
+      const activeIdx = state.streakIndex % DAILY_REWARDS.length;
+
+      streakGridEl.innerHTML = DAILY_REWARDS.map((pts, idx) => {
+        const isDone = !canClaimNow ? idx <= activeIdx : idx < activeIdx;
+        const isNext = canClaimNow && idx === activeIdx;
+        const cls = isDone ? "done" : isNext ? "next" : "";
+        return `
+          <div class="streak-day ${cls}">
+            <small>${tr.dayLabel(idx + 1)}</small>
+            <strong>+${pts}</strong>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWalletUI() {
+      const tr = t();
+      if (state.walletAddress) {
+        walletAddressTextEl.textContent = state.walletAddress;
+        if (!walletPasteInputEl.value) {
+          walletPasteInputEl.value = state.walletAddress;
+        }
+      } else {
+        walletAddressTextEl.textContent = tr.walletNotSet;
+      }
+
+      const currentWdAds = Math.max(0, Math.floor(Number(state.wdAdsCount) || 0));
+      const shouldShowNotice = showWdAdRequirementNotice && state.points >= MIN_WD_POINTS && currentWdAds < MIN_WD_ADS;
+      wdAdReqPillEl.classList.toggle("visible", shouldShowNotice);
+      if (shouldShowNotice) {
+        wdAdReqTextEl.textContent = tr.wdAdReqNeed(formatInt(MIN_WD_ADS));
+        wdAdReqCountEl.textContent = `${formatInt(Math.min(currentWdAds, MIN_WD_ADS))} / ${formatInt(MIN_WD_ADS)}`;
+      }
+
+      const shouldShowTonGate = pendingTonGatePoints !== null && currentWdAds >= MIN_WD_ADS && state.points >= pendingTonGatePoints;
+      tonGateBoxEl.classList.toggle("open", shouldShowTonGate);
+
+      updateConvertPreview();
+      renderWdHistory();
+    }
+
+    function finalizeWithdrawal(reqPoints, txHash) {
+      const tr = t();
+      const usdAmount = pointsToUsd(reqPoints).toFixed(2);
+      const tonAmount = pointsToTon(reqPoints).toFixed(4);
+      const nowText = new Date().toLocaleString(tr.locale, {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      state.points = roundPts(state.points - reqPoints);
+      state.wdAdsCount = 0;
+      pendingTonGatePoints = null;
+      showWdAdRequirementNotice = false;
+
+      const wdRecord = {
+        points: reqPoints,
+        usdAmount,
+        tonAmount,
+        address: state.walletAddress,
+        txHash,
+        status: "pending",
+        dateText: nowText
+      };
+      state.wdHistory.unshift(wdRecord);
+
+      wdPointsInputEl.value = "";
+      tonTxHashInputEl.value = "";
+      wdStatusMsgEl.classList.remove("err");
+      wdStatusMsgEl.textContent = tr.wdSuccessMsg(formatInt(reqPoints), usdAmount, tonAmount);
+      renderAll();
+      notifyBackendWd(wdRecord);
+    }
+
+    function renderAll() {
+      const now = Date.now();
+      syncClickAdWindow(now);
+      syncBoxWindow(now);
+      syncRollWindow(now);
+      const tr = t();
+      applyStaticTranslations();
+
+      totalPointsBadgeEl.textContent = `${tr.pointsPrefix}: ${formatPoints(state.points)}`;
+      cycleCountValueEl.textContent = `${state.cycleClicks} / ${CLICKS_PER_AD_CYCLE}`;
+      totalClicksValueEl.textContent = formatInt(state.totalClicks);
+
+      const remain = Math.max(0, CLICKS_PER_AD_CYCLE - state.cycleClicks);
+      cycleRemainTextEl.textContent = state.adRequiredForClicks
+        ? tr.cycleAdRequired
+        : tr.cycleRemain(remain);
+      cycleFillEl.style.width = `${Math.min(100, (state.cycleClicks / CLICKS_PER_AD_CYCLE) * 100)}%`;
+
+      renderMiningUI(now);
+      renderClickLockUI();
+      renderStreakGrid();
+      renderDailyCheckInUI();
+      renderBoxUI();
+      renderWheelUI();
+      renderWalletUI();
+      saveState();
+    }
+
+    function spawnPopText(x, y, text) {
+      const pop = document.createElement("div");
+      pop.className = "pop-score";
+      pop.textContent = text;
+      pop.style.left = `${x}px`;
+      pop.style.top = `${y}px`;
+      arenaEl.appendChild(pop);
+      setTimeout(() => pop.remove(), 680);
+    }
+
+    function triggerClickCycleRewardAd() {
+      const tr = t();
+      const avail = checkClickAdAvailability();
+      if (!avail.allowed) {
+        renderAll();
+        return;
+      }
+
+      runRewardedAd(
+        () => {
+          recordClickAdUse();
+          state.cycleClicks = 0;
+          state.adRequiredForClicks = false;
+          state.points = roundPts(state.points + CLICK_CYCLE_AD_BONUS);
+          renderAll();
+          syncWithBackend({ earnedPoints: CLICK_CYCLE_AD_BONUS, adDelta: 1 });
+        },
+        () => {
+          arenaHintTextEl.textContent = tr.adClickFailMsg;
+          renderAll();
+        }
+      );
+    }
+
+    langBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosen = btn.getAttribute("data-lang");
+        if (!I18N[chosen]) return;
+        currentLang = chosen;
+        try {
+          localStorage.setItem("daily_reward_game_lang", currentLang);
+        } catch (e) {}
+        renderAll();
+      });
+    });
+
+    startMiningBtn.addEventListener("click", () => {
+      const tr = t();
+      const now = Date.now();
+      miningStatusMsgEl.classList.remove("err");
+      if (state.miningActive) {
+        miningStatusMsgEl.textContent = tr.miningAlreadyActiveMsg;
+        renderMiningUI(now);
+        return;
+      }
+      state.miningActive = true;
+      state.miningStartedAt = now;
+      miningStatusMsgEl.textContent = tr.miningStartedMsg;
+      renderAll();
+    });
+
+    claimMiningBtn.addEventListener("click", () => {
+      const tr = t();
+      const now = Date.now();
+      const rawEarned = getClaimableMiningPoints(now);
+      const earnedRounded = roundPts(rawEarned);
+      if (earnedRounded < 0.1) {
+        miningStatusMsgEl.classList.add("err");
+        miningStatusMsgEl.textContent = tr.miningNothingToClaimMsg;
+        renderMiningUI(now);
+        return;
+      }
+
+      state.points = roundPts(state.points + earnedRounded);
+      state.miningElapsedMs = 0;
+      if (state.miningActive) {
+        state.miningStartedAt = now;
+      }
+
+      const usdStr = pointsToUsd(earnedRounded).toFixed(2);
+      miningStatusMsgEl.classList.remove("err");
+      miningStatusMsgEl.textContent = tr.miningClaimedMsg(formatPoints(earnedRounded), usdStr);
+      renderAll();
+      syncWithBackend({ earnedPoints: earnedRounded, adDelta: 0 });
+    });
+
+    targetEl.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (state.adRequiredForClicks) {
+        triggerClickCycleRewardAd();
+        return;
+      }
+
+      targetEl.classList.add("tapped");
+      setTimeout(() => targetEl.classList.remove("tapped"), 70);
+
+      state.cycleClicks += 1;
+      state.totalClicks += 1;
+      state.points = roundPts(state.points + POINTS_PER_CLICK);
+
+      const arenaRect = arenaEl.getBoundingClientRect();
+      const jitterX = (Math.random() - 0.5) * 34;
+      const px = e.clientX ? e.clientX - arenaRect.left : (arenaRect.width / 2 + jitterX);
+      const py = e.clientY ? e.clientY - arenaRect.top - 10 : (arenaRect.height / 2 - 40);
+      spawnPopText(px, py, `+${POINTS_PER_CLICK.toString()}`);
+
+      if (state.cycleClicks >= CLICKS_PER_AD_CYCLE) {
+        state.cycleClicks = CLICKS_PER_AD_CYCLE;
+        state.adRequiredForClicks = true;
+        renderAll();
+        triggerClickCycleRewardAd();
+        return;
+      }
+
+      renderAll();
+    });
+
+    openClickAdBtn.addEventListener("click", () => {
+      triggerClickCycleRewardAd();
+    });
+
+    claimDailyX1Btn.addEventListener("click", () => {
+      const tr = t();
+      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+      if (remaining > 0) {
+        dailyStatusEl.classList.add("err");
+        dailyStatusEl.textContent = tr.dailyNotReady;
+        return;
+      }
+      const currentReward = getCurrentDayReward();
+      state.lastClaimAt = Date.now();
+      state.points = roundPts(state.points + currentReward.amount);
+      state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
+      dailyStatusEl.classList.remove("err");
+      dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, currentReward.amount, "X1");
+      renderAll();
+      syncWithBackend({ earnedPoints: currentReward.amount, adDelta: 0 });
+    });
+
+    claimDailyX2Btn.addEventListener("click", () => {
+      const tr = t();
+      const remaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+      if (remaining > 0) {
+        dailyStatusEl.classList.add("err");
+        dailyStatusEl.textContent = tr.dailyNotReady;
+        return;
+      }
+      dailyStatusEl.classList.remove("err");
+      runRewardedAd(
+        () => {
+          const freshRemaining = COOLDOWN_MS - (Date.now() - state.lastClaimAt);
+          if (freshRemaining <= 0) {
+            const currentReward = getCurrentDayReward();
+            const rewardPts = currentReward.amount * DAILY_X2_MULTIPLIER;
+            state.lastClaimAt = Date.now();
+            state.points = roundPts(state.points + rewardPts);
+            state.streakIndex = (state.streakIndex + 1) % DAILY_REWARDS.length;
+            dailyStatusEl.classList.remove("err");
+            dailyStatusEl.textContent = tr.dailySuccessMsg(currentReward.dayNumber, rewardPts, "X2");
+            renderAll();
+            syncWithBackend({ earnedPoints: rewardPts, adDelta: 1 });
+          } else {
+            renderAll();
+          }
+        },
+        () => {
+          dailyStatusEl.classList.add("err");
+          dailyStatusEl.textContent = tr.dailyClosedMsg;
+          renderAll();
+        }
+      );
+    });
+
+    openBoxBtn.addEventListener("click", () => {
+      const tr = t();
+      const avail = checkBoxAvailability();
+      if (!avail.allowed) {
+        boxStatusEl.classList.add("err");
+        const dur = formatDuration(avail.remainingMs);
+        if (avail.reason === "limit") boxStatusEl.textContent = tr.boxLimitMsg(BOX_DAILY_LIMIT);
+        else if (avail.reason === "break") boxStatusEl.textContent = tr.boxBreakMsg(dur);
+        else boxStatusEl.textContent = tr.boxCdMsg(dur);
+        renderBoxUI();
+        return;
+      }
+
+      boxStatusEl.classList.remove("err");
+      runBoxPopupAd(
+        () => {
+          const freshAvail = checkBoxAvailability();
+          if (freshAvail.allowed) {
+            recordBoxUse();
+            state.points = roundPts(state.points + BOX_REWARD_POINTS);
+            boxStatusEl.classList.remove("err");
+            boxStatusEl.textContent = tr.boxSuccessMsg(BOX_REWARD_POINTS);
+            renderAll();
+            syncWithBackend({ earnedPoints: BOX_REWARD_POINTS, adDelta: 1 });
+          } else {
+            renderAll();
+          }
+        },
+        () => {
+          boxStatusEl.classList.add("err");
+          boxStatusEl.textContent = tr.boxClosedMsg;
+          renderAll();
+        }
+      );
+    });
+
+    spinWheelBtn.addEventListener("click", () => {
+      const tr = t();
+      if (isWheelSpinning) return;
+      const avail = checkRollAvailability();
+      if (!avail.allowed) {
+        wheelStatusEl.classList.add("err");
+        const dur = formatDuration(avail.remainingMs);
+        if (avail.reason === "limit") wheelStatusEl.textContent = tr.wheelNoRollsMsg;
+        else if (avail.reason === "break") wheelStatusEl.textContent = tr.wheelBreakMsg(dur);
+        else wheelStatusEl.textContent = tr.wheelCdMsg(dur);
+        renderWheelUI();
+        return;
+      }
+
+      wheelStatusEl.classList.remove("err");
+      runRewardedAd(
+        () => {
+          startWheelSpinAfterAd();
+        },
+        () => {
+          wheelStatusEl.classList.add("err");
+          wheelStatusEl.textContent = tr.wheelClosedMsg;
+          renderAll();
+        }
+      );
+    });
+
+    shareInviteBtn.addEventListener("click", () => {
+      const tr = t();
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(inviteUrl)}&text=${encodeURIComponent(tr.shareText)}`;
+      inviteStatusEl.textContent = tr.shareOpening;
+      syncWithBackend({ earnedPoints: 0, adDelta: 0 });
+
+      if (tg && typeof tg.openTelegramLink === "function") {
+        tg.openTelegramLink(tgShareUrl);
+      } else {
+        window.open(tgShareUrl, "_blank");
+      }
+    });
+
+    copyInviteBtn.addEventListener("click", async () => {
+      const tr = t();
+      try {
+        await navigator.clipboard.writeText(inviteUrl);
+        inviteStatusEl.textContent = tr.linkCopied;
+      } catch (e) {
+        inviteStatusEl.textContent = tr.copyManual;
+      }
+    });
+
+    saveWalletBtn.addEventListener("click", () => {
+      const tr = t();
+      walletStatusMsgEl.classList.remove("err");
+      const pastedAddr = (walletPasteInputEl.value || "").trim();
+
+      if (!pastedAddr) {
+        walletStatusMsgEl.classList.add("err");
+        walletStatusMsgEl.textContent = tr.walletEmptyErr;
+        return;
+      }
+
+      if (!isValidTonAddress(pastedAddr)) {
+        walletStatusMsgEl.classList.add("err");
+        walletStatusMsgEl.textContent = tr.walletInvalidErr;
+        return;
+      }
+
+      state.walletAddress = pastedAddr;
+      walletStatusMsgEl.textContent = tr.walletSavedMsg;
+      renderWalletUI();
+      saveState();
+    });
+
+    clearWalletBtn.addEventListener("click", () => {
+      const tr = t();
+      walletStatusMsgEl.classList.remove("err");
+      walletPasteInputEl.value = "";
+      state.walletAddress = "";
+      walletStatusMsgEl.textContent = tr.walletClearedMsg;
+      renderWalletUI();
+      saveState();
+    });
+
+    wdPointsInputEl.addEventListener("input", () => {
+      pendingTonGatePoints = null;
+      updateConvertPreview();
+      renderWalletUI();
+    });
+
+    maxPointsBtn.addEventListener("click", () => {
+      wdPointsInputEl.value = Math.floor(state.points);
+      pendingTonGatePoints = null;
+      updateConvertPreview();
+      renderWalletUI();
+    });
+
+    copyTonGateAddrBtn.addEventListener("click", async () => {
+      const tr = t();
+      try {
+        await navigator.clipboard.writeText(WD_REQUIRED_TON_ADDRESS);
+        wdStatusMsgEl.classList.remove("err");
+        wdStatusMsgEl.textContent = tr.tonAddrCopiedMsg;
+      } catch (e) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdCopyErrMsg;
+      }
+    });
+
+    openTonWalletBtn.addEventListener("click", () => {
+      const nanoAmount = WD_REQUIRED_TON_AMOUNT * 1e9;
+      const tonDeepLink = `ton://transfer/${WD_REQUIRED_TON_ADDRESS}?amount=${nanoAmount}`;
+      if (tg && typeof tg.openLink === "function") {
+        tg.openLink(tonDeepLink);
+      } else {
+        window.open(tonDeepLink, "_blank");
+      }
+    });
+
+    confirmSentTonWdBtn.addEventListener("click", () => {
+      const tr = t();
+      wdStatusMsgEl.classList.remove("err");
+
+      if (!state.walletAddress) {
+        pendingTonGatePoints = null;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdNeedWalletErr;
+        return;
+      }
+
+      const currentWdAds = Math.max(0, Math.floor(Number(state.wdAdsCount) || 0));
+      if (currentWdAds < MIN_WD_ADS) {
+        pendingTonGatePoints = null;
+        showWdAdRequirementNotice = true;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdNeedAdErr(formatInt(MIN_WD_ADS));
+        return;
+      }
+
+      const reqPoints = pendingTonGatePoints !== null
+        ? pendingTonGatePoints
+        : Math.floor(Number(wdPointsInputEl.value || 0));
+
+      if (!Number.isFinite(reqPoints) || reqPoints < MIN_WD_POINTS) {
+        pendingTonGatePoints = null;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdMinErr(formatInt(MIN_WD_POINTS), MIN_WD_USD);
+        return;
+      }
+
+      if (reqPoints > state.points) {
+        pendingTonGatePoints = null;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdLowBalanceErr;
+        return;
+      }
+
+      const cleanTxHash = normalizeTxHash(tonTxHashInputEl.value);
+      if (!cleanTxHash) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.txHashRequiredErr;
+        return;
+      }
+
+      if (isDuplicateTxHash(cleanTxHash)) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.txHashDuplicateErr;
+        return;
+      }
+
+      finalizeWithdrawal(reqPoints, cleanTxHash);
+    });
+
+    submitWdBtn.addEventListener("click", () => {
+      const tr = t();
+      wdStatusMsgEl.classList.remove("err");
+
+      if (!state.walletAddress) {
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdNeedWalletErr;
+        return;
+      }
+
+      const reqPoints = Math.floor(Number(wdPointsInputEl.value || 0));
+      if (!Number.isFinite(reqPoints) || reqPoints < MIN_WD_POINTS) {
+        showWdAdRequirementNotice = false;
+        pendingTonGatePoints = null;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdMinErr(formatInt(MIN_WD_POINTS), MIN_WD_USD);
+        return;
+      }
+
+      if (reqPoints > state.points) {
+        showWdAdRequirementNotice = false;
+        pendingTonGatePoints = null;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdLowBalanceErr;
+        return;
+      }
+
+      const currentWdAds = Math.max(0, Math.floor(Number(state.wdAdsCount) || 0));
+      if (currentWdAds < MIN_WD_ADS) {
+        showWdAdRequirementNotice = true;
+        pendingTonGatePoints = null;
+        renderWalletUI();
+        wdStatusMsgEl.classList.add("err");
+        wdStatusMsgEl.textContent = tr.wdNeedAdErr(formatInt(MIN_WD_ADS));
+        return;
+      }
+
+      showWdAdRequirementNotice = false;
+      pendingTonGatePoints = reqPoints;
+      tonTxHashInputEl.value = "";
+      renderWalletUI();
+      wdStatusMsgEl.classList.remove("err");
+      wdStatusMsgEl.textContent = tr.tonGateReadyMsg(WD_REQUIRED_TON_AMOUNT);
+    });
+
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const pages = document.querySelectorAll(".page");
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetPageId = btn.getAttribute("data-tab");
+        navButtons.forEach((b) => b.classList.remove("active"));
+        pages.forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        const activePage = document.getElementById(targetPageId);
+        if (activePage) activePage.classList.add("active");
+        if (targetPageId === "page-daily") {
+          renderMiningUI();
+          renderStreakGrid();
+          renderDailyCheckInUI();
+          renderBoxUI();
+          renderWheelUI();
+        } else if (targetPageId === "page-wallet") {
+          renderWalletUI();
+        }
+      });
+    });
+
+    setInterval(() => {
+      const now = Date.now();
+      renderMiningUI(now);
+      renderDailyCheckInUI();
+      renderBoxUI();
+      if (state.adRequiredForClicks) {
+        renderClickLockUI();
+      }
+      if (!isWheelSpinning) {
+        renderWheelUI();
+      }
+    }, 1000);
+
+    buildWheelSvg();
+    renderAll();
+    syncWithBackend({ earnedPoints: 0, adDelta: 0 }).then(() => {
+      renderAll();
+    });
   </script>
 </body>
 </html>
