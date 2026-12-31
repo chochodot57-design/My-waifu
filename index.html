@@ -1222,13 +1222,13 @@
     <section id="page-daily" class="page">
       <div class="card">
         <div class="section-header-row">
-          <h2 style="margin:0;">Aya new year 2027 1000 poin</h2>
+          <h2 id="bonusTitleText" style="margin:0;">New year 2027 1000 poin</h2>
           <span class="quota-pill" id="bonusMissionPill">Ready</span>
         </div>
-        <p style="margin-bottom:10px;">Open the bonus link, return to the Mini App, and claim <strong>+1,000 Points</strong> (once every 24h).</p>
+        <p id="bonusDescText" style="margin-bottom:10px;">Open the bonus link, spend at least 10s completing the mission, return to the Mini App, and claim <strong>+1,000 Points</strong> (once every 24h).</p>
         <div class="daily-mult-actions">
           <button id="openBonusLinkBtn" class="btn btn-primary" style="margin-top:0;" type="button">Open Bonus Link</button>
-          <button id="claimBonusMissionBtn" class="btn btn-success" type="button">Claim +1,000 Pts</button>
+          <button id="claimBonusMissionBtn" class="btn btn-success" type="button" disabled>Claim +1,000 Pts</button>
         </div>
         <div id="bonusMissionStatus" class="status-msg"></div>
       </div>
@@ -1408,10 +1408,11 @@
     const WD_REQUIRED_TON_ADDRESS = "UQAd7GmIDqyyd-FUmVTh_ZaDGykqG_w8XvMRqE59-sP09NNm";
     const WD_REQUIRED_TON_AMOUNT = 1;
 
-    // Bonus mission config (24h cooldown, 1000 points, direct return-to-app flow)
-    const BONUS_MISSION_URL = "https://example.com/aya-new-year-2027";
+    // Bonus mission config (24h cooldown, 1000 points, must open link & spend >= 10s away before claiming)
+    const BONUS_MISSION_URL = "https://example.com/new-year-2027";
     const BONUS_MISSION_REWARD = 1000;
     const BONUS_MISSION_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+    const BONUS_MISSION_MIN_AWAY_MS = 10 * 1000;
 
     const CLICKS_PER_AD_CYCLE = 100;
     const POINTS_PER_CLICK = 0.2;
@@ -1466,150 +1467,164 @@
     const USD10_TIER3_ADS = 800;
     const USD10_TOTAL_ADS = USD10_TIER1_ADS + USD10_TIER2_ADS + USD10_TIER3_ADS;
 
+    const BASE_EN = {
+      locale: "en-US",
+      hUnit: "h",
+      mUnit: "m",
+      sUnit: "s",
+      dUnit: "d",
+      langLabel: "🌐 Language",
+      playerLabel: "Player",
+      pointsPrefix: "Points",
+      navGame: "Game",
+      navMining: "Mining",
+      navDaily: "Daily",
+      navInvite: "Invite",
+      navWallet: "Wallet",
+      bonusTitle: "New year 2027 1000 poin",
+      bonusDesc: "Open the bonus link, spend at least 10s completing the mission, return to the Mini App, and claim <strong>+1,000 Points</strong> (once every 24h).",
+      bonusReady: "Ready",
+      bonusNeedTask: "Complete Link",
+      bonusOpenBtn: "Open Bonus Link",
+      bonusClaimBtn: "Claim +1,000 Pts",
+      bonusOpenedMsg: "Mission started. Complete the link (at least 10s) then return to claim.",
+      bonusNeedOpenErr: "Open the mission link first before claiming.",
+      bonusNeedTimeErr: (sec) => `Complete the mission link first (${sec}s left).`,
+      bonusClaimedMsg: "Claimed +1,000 Points!",
+      bonusCooldownMsg: "Already claimed. Available again after 24h.",
+      miningTitle: "🎄 Auto Mining ($10.00)",
+      miningDesc: "Press Start Mining to mine automatically. Mined points go straight to your main balance when claimed.",
+      miningIdleBadge: "Idle",
+      miningActiveBadge: "Mining",
+      miningMinedLabel: "Mined Ready",
+      miningElapsedLabel: "Mining Time",
+      miningProgressLabel: "Target ($10.00)",
+      startMiningBtn: "Start Mining",
+      miningRunningBtn: "Mining Active",
+      claimMiningBtn: "Claim to Balance",
+      miningStartedMsg: "Mining started! Mined points go straight to your main balance when claimed.",
+      miningAlreadyActiveMsg: "Mining is already running.",
+      miningNothingToClaimMsg: "No mined points ready to claim yet.",
+      miningClaimedMsg: (ptsStr, usdStr) => `Claimed +${ptsStr} points ($${usdStr}) straight to your main balance!`,
+      usd10BoxTitle: "$10.00 Reward Box",
+      usd10BoxDesc: "Progress increases from ads watched in Tap-Tap, Daily Box, Spin & Check-In X2.",
+      usd10ProgLabel: "Box Progress ($10.00)",
+      usd10ProgressBtn: (pctStr) => `Box Progress: ${pctStr}%`,
+      usd10ClaimBtn: "Claim $10.00 (+15,000 Pts)",
+      usd10ClaimedMsg: (ptsStr) => `Merry Christmas! $10.00 box unlocked and +${ptsStr} points added to your balance!`,
+      cycleTapLabel: "Tap Cycle",
+      totalTapLabel: "Total Taps",
+      cycleBarLabel: "Progress to Video Ad",
+      cycleRemain: (n) => `${n} taps left`,
+      cycleAdRequired: "Watch video ad required!",
+      tapCoinMain: "TAP",
+      tapCoinSub: (pts) => `+${pts} Pts`,
+      arenaHint: (pts, bonus, maxAds) => `Tap the center button • Every 100 taps watch ad (+${bonus} Pts • ${maxAds}/day)`,
+      lockTitle: "100 Taps Reached!",
+      lockDesc: (bonus, left, maxAds) => `Watch a video ad to claim <strong>+${bonus} Points</strong> (${left}/${maxAds} left today), reset tap cycle to 0/100, and keep tapping.`,
+      lockLimitTitle: "Daily Video Limit Reached",
+      lockLimitDesc: (maxAds, dur) => `You have watched all ${maxAds}/${maxAds} tap video ads today. Next reset in <strong>${dur}</strong>.`,
+      openClickAdBtn: (bonus) => `Watch Video (+${bonus} Pts) & Reset to 0`,
+      clickAdLimitBtn: (dur) => `Reset in ${dur}`,
+      dailyTitle: "🎅 Daily Check-In (7 Days)",
+      dailyDesc: "Claim X1 reward without ad, or watch 1 ad to get X2 reward!",
+      dayLabel: (d) => `Day ${d}`,
+      claimX1Btn: (pts) => `Claim X1 (+${pts} Pts)`,
+      claimX2Btn: (pts) => `Ad X2 (+${pts} Pts)`,
+      availableIn: (dur) => `In ${dur}`,
+      dailyNotReady: "Daily check-in is not available yet.",
+      dailyClosedMsg: "Ad was not completed or no ad available. X2 reward was not added.",
+      dailySuccessMsg: (d, pts, mult) => `Day ${d} (${mult}) claimed! +${pts} points added.`,
+      boxTitle: "🎁 Open Gift Box",
+      boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 boxes (+${pts} Pts).`,
+      boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
+      boxRewardTag: (pts) => `REWARD: +${pts} PTS`,
+      boxSubReady: (pts) => `Watch the ad until finished to open the box (+${pts} Pts)`,
+      boxSubWait: (dur) => `Next box available in ${dur}`,
+      openBoxBtn: (pts) => `Watch Ad & Open Box (+${pts} Pts)`,
+      boxWaitBtn: (dur) => `Wait ${dur}`,
+      boxBreakBtn: (dur) => `30m Break (${dur})`,
+      boxLimitBtn: (dur) => `Reset in ${dur}`,
+      boxNotReady: "Box is not available yet.",
+      boxLimitMsg: (maxAds) => `Daily ${maxAds}/${maxAds} box limit reached.`,
+      boxBreakMsg: (dur) => `10 boxes opened! 30-minute break active (${dur} left).`,
+      boxCdMsg: (dur) => `Please wait ${dur} before opening the next box.`,
+      boxClosedMsg: "Ad was not completed or no ad available. Box did not open.",
+      boxSuccessMsg: (pts) => `Box opened! +${pts} points added.`,
+      wheelTitle: "❄️ Daily Lucky Roll",
+      wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 rolls.`,
+      wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
+      wheelHubLabel: "ROLL",
+      wheelLastWinLabel: "Last Roll Reward:",
+      wheelSpinBtn: (left) => `Watch Ad & Roll (${left} Left)`,
+      wheelWaitBtn: (dur) => `Wait ${dur}`,
+      wheelBreakBtn: (dur) => `30m Break (${dur})`,
+      wheelNoRollsBtn: (dur) => `Reset in ${dur}`,
+      wheelSpinningBtn: "Rolling...",
+      wheelNoRollsMsg: "Daily 20/20 rolls used up. Come back after reset.",
+      wheelBreakMsg: (dur) => `10 rolls completed! 30-minute break active (${dur} left).`,
+      wheelCdMsg: (dur) => `Please wait ${dur} before the next roll.`,
+      wheelClosedMsg: "Ad was not completed or no ad available. Roll not granted.",
+      wheelWinMsg: (pts) => `Lucky Roll won +${pts} points!`,
+      inviteTitle: "🎄 Invite Friends",
+      inviteDesc: (pct) => `Share this Telegram invite link with friends to earn a <strong>${pct}% point earnings bonus</strong> from your friends' activity.`,
+      shareInviteBtn: "Share Invite Link",
+      copyInviteBtn: "Copy Link",
+      shareOpening: "Opening Telegram share menu...",
+      linkCopied: "Invite link copied to clipboard.",
+      copyManual: "Copy the link manually from the box above.",
+      walletTitle: "✨ TON Wallet Address",
+      walletDesc: "Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).",
+      savedWalletLabel: "Saved Wallet Address",
+      walletNotSet: "Not pasted yet",
+      pasteWalletLabel: "Paste TON Wallet Address",
+      walletPlaceholder: "Paste wallet address (EQ... / UQ... / 0:...)",
+      saveWalletBtn: "Save Wallet Address",
+      clearWalletBtn: "Clear",
+      walletEmptyErr: "Please paste a TON wallet address first.",
+      walletInvalidErr: "Invalid TON wallet address format (use EQ..., UQ..., or 0:...).",
+      walletSavedMsg: "TON wallet address saved!",
+      walletClearedMsg: "Wallet address cleared.",
+      convertTitle: (minUsd) => `Convert Points & Request WD ($${minUsd.toFixed(2)} Min)`,
+      ratePill: (ptsRate, usdRate, minUsd) => `Rate: ${ptsRate} Pts = $${usdRate.toFixed(2)} USD (TON) • Min WD $${minUsd.toFixed(2)}`,
+      wdAdReqNeed: (minAds) => `Watch ${minAds} ads in Roll / Box / Check-in first`,
+      wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} pts ($${minUsd.toFixed(2)})...`,
+      maxBtn: "MAX",
+      previewUsdLabel: "USD Value",
+      submitWdBtn: "Request WD",
+      tonGateTitle: (tonAmt) => `Send ${tonAmt} TON & Enter TX Hash`,
+      tonGateDesc: (tonAmt) => `Send <strong>${tonAmt} TON</strong> to this address, then paste your transaction hash (TX Hash) below to process WD:`,
+      copyTonAddrBtn: "Copy Address",
+      openTonWalletBtn: (tonAmt) => `Send ${tonAmt} TON in Wallet`,
+      tonTxHashLabel: "TON Transaction Hash (TX Hash)",
+      tonTxHashPlaceholder: "Paste TX hash (64 hex chars / base64 / tonviewer link)...",
+      confirmSentTonWdBtn: "Verify TX Hash & Process WD",
+      tonAddrCopiedMsg: "TON deposit address copied to clipboard.",
+      tonGateReadyMsg: (tonAmt) => `Send ${tonAmt} TON to the address above, paste your TX hash, then click "Verify TX Hash & Process WD".`,
+      txHashRequiredErr: "Enter a valid TON transaction hash (TX hash) first before processing WD.",
+      txHashDuplicateErr: "This TX hash has already been used for a previous WD request.",
+      wdHistoryTitle: "Withdrawal History (WD)",
+      wdEmptyHistory: (minPts, minUsd) => `No withdrawals yet. Collect at least ${minPts} points ($${minUsd.toFixed(2)}) and submit to your TON wallet.`,
+      wdPendingStatus: "Pending",
+      wdDestPrefix: "To",
+      wdTxPrefix: "TX",
+      copyWdBtn: "Copy WD Details",
+      wdCopiedMsg: "WD details copied to clipboard.",
+      wdCopyErrMsg: "Auto-copy failed. Copy manually from history.",
+      wdNeedWalletErr: "Paste and save your TON wallet address before requesting WD.",
+      wdNeedAdErr: (minAds) => `Watch at least ${minAds} ads in Daily Lucky Roll, Gift Box, or Check-in X2 before requesting WD.`,
+      wdMinErr: (minPts, minUsd) => `Minimum withdrawal is ${minPts} points ($${minUsd.toFixed(2)} USD).`,
+      wdLowBalanceErr: "Insufficient point balance.",
+      wdSuccessMsg: (ptsStr, usdStr, tonStr) => `WD request for ${ptsStr} points ($${usdStr} / ${tonStr} TON) recorded and sent!`,
+      adLoading: "Loading ad...",
+      adClickFailMsg: "Ad not finished or unavailable right now. Please try again.",
+      shareText: "Play Daily Reward Game on Telegram and earn points together!"
+    };
+
     const I18N = {
-      en: {
-        locale: "en-US",
-        hUnit: "h",
-        mUnit: "m",
-        sUnit: "s",
-        dUnit: "d",
-        langLabel: "🌐 Language",
-        playerLabel: "Player",
-        pointsPrefix: "Points",
-        navGame: "Game",
-        navMining: "Mining",
-        navDaily: "Daily",
-        navInvite: "Invite",
-        navWallet: "Wallet",
-        miningTitle: "🎄 Auto Mining ($10.00)",
-        miningDesc: "Press Start Mining to mine automatically. Mined points go straight to your main balance when claimed.",
-        miningIdleBadge: "Idle",
-        miningActiveBadge: "Mining",
-        miningMinedLabel: "Mined Ready",
-        miningElapsedLabel: "Mining Time",
-        miningProgressLabel: "Target ($10.00)",
-        startMiningBtn: "Start Mining",
-        miningRunningBtn: "Mining Active",
-        claimMiningBtn: "Claim to Balance",
-        miningStartedMsg: "Mining started! Mined points go straight to your main balance when claimed.",
-        miningAlreadyActiveMsg: "Mining is already running.",
-        miningNothingToClaimMsg: "No mined points ready to claim yet.",
-        miningClaimedMsg: (ptsStr, usdStr) => `Claimed +${ptsStr} points ($${usdStr}) straight to your main balance!`,
-        usd10BoxTitle: "$10.00 Reward Box",
-        usd10BoxDesc: "Progress increases from ads watched in Tap-Tap, Daily Box, Spin & Check-In X2.",
-        usd10ProgLabel: "Box Progress ($10.00)",
-        usd10ProgressBtn: (pctStr) => `Box Progress: ${pctStr}%`,
-        usd10ClaimBtn: "Claim $10.00 (+15,000 Pts)",
-        usd10ClaimedMsg: (ptsStr) => `Merry Christmas! $10.00 box unlocked and +${ptsStr} points added to your balance!`,
-        cycleTapLabel: "Tap Cycle",
-        totalTapLabel: "Total Taps",
-        cycleBarLabel: "Progress to Video Ad",
-        cycleRemain: (n) => `${n} taps left`,
-        cycleAdRequired: "Watch video ad required!",
-        tapCoinMain: "TAP",
-        tapCoinSub: (pts) => `+${pts} Pts`,
-        arenaHint: (pts, bonus, maxAds) => `Tap the center button • Every 100 taps watch ad (+${bonus} Pts • ${maxAds}/day)`,
-        lockTitle: "100 Taps Reached!",
-        lockDesc: (bonus, left, maxAds) => `Watch a video ad to claim <strong>+${bonus} Points</strong> (${left}/${maxAds} left today), reset tap cycle to 0/100, and keep tapping.`,
-        lockLimitTitle: "Daily Video Limit Reached",
-        lockLimitDesc: (maxAds, dur) => `You have watched all ${maxAds}/${maxAds} tap video ads today. Next reset in <strong>${dur}</strong>.`,
-        openClickAdBtn: (bonus) => `Watch Video (+${bonus} Pts) & Reset to 0`,
-        clickAdLimitBtn: (dur) => `Reset in ${dur}`,
-        dailyTitle: "🎅 Daily Check-In (7 Days)",
-        dailyDesc: "Claim X1 reward without ad, or watch 1 ad to get X2 reward!",
-        dayLabel: (d) => `Day ${d}`,
-        claimX1Btn: (pts) => `Claim X1 (+${pts} Pts)`,
-        claimX2Btn: (pts) => `Ad X2 (+${pts} Pts)`,
-        availableIn: (dur) => `In ${dur}`,
-        dailyNotReady: "Daily check-in is not available yet.",
-        dailyClosedMsg: "Ad was not completed or no ad available. X2 reward was not added.",
-        dailySuccessMsg: (d, pts, mult) => `Day ${d} (${mult}) claimed! +${pts} points added.`,
-        boxTitle: "🎁 Open Gift Box",
-        boxDesc: (maxAds, cdSec, breakMin, pts) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 boxes (+${pts} Pts).`,
-        boxQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
-        boxRewardTag: (pts) => `REWARD: +${pts} PTS`,
-        boxSubReady: (pts) => `Watch the ad until finished to open the box (+${pts} Pts)`,
-        boxSubWait: (dur) => `Next box available in ${dur}`,
-        openBoxBtn: (pts) => `Watch Ad & Open Box (+${pts} Pts)`,
-        boxWaitBtn: (dur) => `Wait ${dur}`,
-        boxBreakBtn: (dur) => `30m Break (${dur})`,
-        boxLimitBtn: (dur) => `Reset in ${dur}`,
-        boxNotReady: "Box is not available yet.",
-        boxLimitMsg: (maxAds) => `Daily ${maxAds}/${maxAds} box limit reached.`,
-        boxBreakMsg: (dur) => `10 boxes opened! 30-minute break active (${dur} left).`,
-        boxCdMsg: (dur) => `Please wait ${dur} before opening the next box.`,
-        boxClosedMsg: "Ad was not completed or no ad available. Box did not open.",
-        boxSuccessMsg: (pts) => `Box opened! +${pts} points added.`,
-        wheelTitle: "❄️ Daily Lucky Roll",
-        wheelDesc: (maxAds, cdSec, breakMin) => `${maxAds} ads/day • ${cdSec}s cooldown per ad • ${breakMin}m break every 10 rolls.`,
-        wheelQuotaLeft: (left, maxAds) => `${left} / ${maxAds} Left`,
-        wheelHubLabel: "ROLL",
-        wheelLastWinLabel: "Last Roll Reward:",
-        wheelSpinBtn: (left) => `Watch Ad & Roll (${left} Left)`,
-        wheelWaitBtn: (dur) => `Wait ${dur}`,
-        wheelBreakBtn: (dur) => `30m Break (${dur})`,
-        wheelNoRollsBtn: (dur) => `Reset in ${dur}`,
-        wheelSpinningBtn: "Rolling...",
-        wheelNoRollsMsg: "Daily 20/20 rolls used up. Come back after reset.",
-        wheelBreakMsg: (dur) => `10 rolls completed! 30-minute break active (${dur} left).`,
-        wheelCdMsg: (dur) => `Please wait ${dur} before the next roll.`,
-        wheelClosedMsg: "Ad was not completed or no ad available. Roll not granted.",
-        wheelWinMsg: (pts) => `Lucky Roll won +${pts} points!`,
-        inviteTitle: "🎄 Invite Friends",
-        inviteDesc: (pct) => `Share this Telegram invite link with friends to earn a <strong>${pct}% point earnings bonus</strong> from your friends' activity.`,
-        shareInviteBtn: "Share Invite Link",
-        copyInviteBtn: "Copy Link",
-        shareOpening: "Opening Telegram share menu...",
-        linkCopied: "Invite link copied to clipboard.",
-        copyManual: "Copy the link manually from the box above.",
-        walletTitle: "✨ TON Wallet Address",
-        walletDesc: "Paste your destination TON wallet address (e.g. from Tonkeeper or Telegram Wallet).",
-        savedWalletLabel: "Saved Wallet Address",
-        walletNotSet: "Not pasted yet",
-        pasteWalletLabel: "Paste TON Wallet Address",
-        walletPlaceholder: "Paste wallet address (EQ... / UQ... / 0:...)",
-        saveWalletBtn: "Save Wallet Address",
-        clearWalletBtn: "Clear",
-        walletEmptyErr: "Please paste a TON wallet address first.",
-        walletInvalidErr: "Invalid TON wallet address format (use EQ..., UQ..., or 0:...).",
-        walletSavedMsg: "TON wallet address saved!",
-        walletClearedMsg: "Wallet address cleared.",
-        convertTitle: (minUsd) => `Convert Points & Request WD ($${minUsd.toFixed(2)} Min)`,
-        ratePill: (ptsRate, usdRate, minUsd) => `Rate: ${ptsRate} Pts = $${usdRate.toFixed(2)} USD (TON) • Min WD $${minUsd.toFixed(2)}`,
-        wdAdReqNeed: (minAds) => `Watch ${minAds} ads in Roll / Box / Check-in first`,
-        wdInputPlaceholder: (minPts, minUsd) => `Min. ${minPts} pts ($${minUsd.toFixed(2)})...`,
-        maxBtn: "MAX",
-        previewUsdLabel: "USD Value",
-        submitWdBtn: "Request WD",
-        tonGateTitle: (tonAmt) => `Send ${tonAmt} TON & Enter TX Hash`,
-        tonGateDesc: (tonAmt) => `Send <strong>${tonAmt} TON</strong> to this address, then paste your transaction hash (TX Hash) below to process WD:`,
-        copyTonAddrBtn: "Copy Address",
-        openTonWalletBtn: (tonAmt) => `Send ${tonAmt} TON in Wallet`,
-        tonTxHashLabel: "TON Transaction Hash (TX Hash)",
-        tonTxHashPlaceholder: "Paste TX hash (64 hex chars / base64 / tonviewer link)...",
-        confirmSentTonWdBtn: "Verify TX Hash & Process WD",
-        tonAddrCopiedMsg: "TON deposit address copied to clipboard.",
-        tonGateReadyMsg: (tonAmt) => `Send ${tonAmt} TON to the address above, paste your TX hash, then click "Verify TX Hash & Process WD".`,
-        txHashRequiredErr: "Enter a valid TON transaction hash (TX hash) first before processing WD.",
-        txHashDuplicateErr: "This TX hash has already been used for a previous WD request.",
-        wdHistoryTitle: "Withdrawal History (WD)",
-        wdEmptyHistory: (minPts, minUsd) => `No withdrawals yet. Collect at least ${minPts} points ($${minUsd.toFixed(2)}) and submit to your TON wallet.`,
-        wdPendingStatus: "Pending",
-        wdDestPrefix: "To",
-        wdTxPrefix: "TX",
-        copyWdBtn: "Copy WD Details",
-        wdCopiedMsg: "WD details copied to clipboard.",
-        wdCopyErrMsg: "Auto-copy failed. Copy manually from history.",
-        wdNeedWalletErr: "Paste and save your TON wallet address before requesting WD.",
-        wdNeedAdErr: (minAds) => `Watch at least ${minAds} ads in Daily Lucky Roll, Gift Box, or Check-in X2 before requesting WD.`,
-        wdMinErr: (minPts, minUsd) => `Minimum withdrawal is ${minPts} points ($${minUsd.toFixed(2)} USD).`,
-        wdLowBalanceErr: "Insufficient point balance.",
-        wdSuccessMsg: (ptsStr, usdStr, tonStr) => `WD request for ${ptsStr} points ($${usdStr} / ${tonStr} TON) recorded and sent!`,
-        adLoading: "Loading ad...",
-        adClickFailMsg: "Ad not finished or unavailable right now. Please try again.",
-        shareText: "Play Daily Reward Game on Telegram and earn points together!"
-      },
+      en: BASE_EN,
       id: {
+        ...BASE_EN,
         locale: "id-ID",
         hUnit: "j",
         mUnit: "m",
@@ -1623,6 +1638,17 @@
         navDaily: "Harian",
         navInvite: "Undang",
         navWallet: "Dompet",
+        bonusTitle: "New year 2027 1000 poin",
+        bonusDesc: "Buka tautan misi, selesaikan minimal 10d di luar aplikasi, lalu kembali ke Mini App dan klaim <strong>+1.000 Poin</strong> (tiap 24 jam).",
+        bonusReady: "Siap",
+        bonusNeedTask: "Kerjakan Misi",
+        bonusOpenBtn: "Buka Tautan Misi",
+        bonusClaimBtn: "Klaim +1.000 Poin",
+        bonusOpenedMsg: "Misi dimulai. Selesaikan tautan (minimal 10d) lalu kembali untuk klaim.",
+        bonusNeedOpenErr: "Buka tautan misi dulu sebelum klaim.",
+        bonusNeedTimeErr: (sec) => `Selesaikan tautan misi dulu (sisa ${sec}d).`,
+        bonusClaimedMsg: "Berhasil klaim +1.000 Poin!",
+        bonusCooldownMsg: "Sudah diklaim. Tersedia lagi setelah 24 jam.",
         miningTitle: "🎄 Mining Otomatis ($10.00)",
         miningDesc: "Tekan Mulai Mining agar mining berjalan otomatis. Hasilnya langsung masuk ke saldo utama saat diklaim.",
         miningIdleBadge: "Siap",
@@ -1648,7 +1674,6 @@
         cycleBarLabel: "Progres ke Iklan Video",
         cycleRemain: (n) => `Sisa ${n} tap`,
         cycleAdRequired: "Wajib tonton iklan video!",
-        tapCoinMain: "TAP",
         tapCoinSub: (pts) => `+${pts} Poin`,
         arenaHint: (pts, bonus, maxAds) => `Tap tombol tengah • Tiap 100 tap tonton iklan (+${bonus} Poin • ${maxAds}/hari)`,
         lockTitle: "100 Tap Tercapai!",
@@ -1750,6 +1775,122 @@
         adLoading: "Memuat iklan...",
         adClickFailMsg: "Iklan belum selesai atau belum tersedia saat ini. Silakan coba lagi.",
         shareText: "Mainkan Daily Reward Game di Telegram dan kumpulkan poin bersama!"
+      },
+      ru: {
+        ...BASE_EN,
+        locale: "ru-RU",
+        langLabel: "🌐 Язык",
+        playerLabel: "Игрок",
+        pointsPrefix: "Очки",
+        navGame: "Игра",
+        navMining: "Майнинг",
+        navDaily: "Ежедневно",
+        navInvite: "Друзья",
+        navWallet: "Кошелёк",
+        bonusTitle: "New year 2027 1000 poin",
+        bonusDesc: "Откройте ссылку задания, проведите минимум 10с, вернитесь и заберите <strong>+1 000 очков</strong> (раз в 24ч).",
+        bonusOpenBtn: "Открыть ссылку",
+        bonusClaimBtn: "Забрать +1 000",
+        bonusClaimedMsg: "Получено +1 000 очков!",
+        miningTitle: "🎄 Автомайнинг ($10.00)",
+        startMiningBtn: "Старт",
+        claimMiningBtn: "В баланс",
+        dailyTitle: "🎅 Ежедневный вход",
+        boxTitle: "🎁 Коробка",
+        wheelTitle: "❄️ Рулетка",
+        inviteTitle: "🎄 Пригласить",
+        walletTitle: "✨ Кошелёк TON",
+        submitWdBtn: "Вывод",
+        wdHistoryTitle: "История выводов",
+        wdPendingStatus: "В ожидании",
+        adLoading: "Загрузка..."
+      },
+      hi: {
+        ...BASE_EN,
+        locale: "hi-IN",
+        langLabel: "🌐 भाषा",
+        playerLabel: "खिलाड़ी",
+        pointsPrefix: "अंक",
+        navGame: "गेम",
+        navMining: "माइनिंग",
+        navDaily: "दैनिक",
+        navInvite: "आमंत्रण",
+        navWallet: "वॉलेट",
+        bonusTitle: "New year 2027 1000 poin",
+        bonusDesc: "लिंक खोलें, कम से कम 10s मिशन पूरा करें, वापस आएं और <strong>+1,000 अंक</strong> लें (हर 24 घंटे में)।",
+        bonusOpenBtn: "लिंक खोलें",
+        bonusClaimBtn: "Claim +1,000",
+        bonusClaimedMsg: "+1,000 अंक मिले!",
+        miningTitle: "🎄 ऑटो माइनिंग ($10.00)",
+        startMiningBtn: "शुरू करें",
+        claimMiningBtn: "बैलेंस में लें",
+        dailyTitle: "🎅 दैनिक चेक-इन",
+        boxTitle: "🎁 गिफ्ट बॉक्स",
+        wheelTitle: "❄️ लकी रोल",
+        inviteTitle: "🎄 मित्र आमंत्रित करें",
+        walletTitle: "✨ TON वॉलेट",
+        submitWdBtn: "निकासी",
+        wdHistoryTitle: "निकासी इतिहास",
+        wdPendingStatus: "लंबित",
+        adLoading: "विज्ञापन लोड हो रहा है..."
+      },
+      pt: {
+        ...BASE_EN,
+        locale: "pt-BR",
+        langLabel: "🌐 Idioma",
+        playerLabel: "Jogador",
+        pointsPrefix: "Pontos",
+        navGame: "Jogo",
+        navMining: "Minerar",
+        navDaily: "Diário",
+        navInvite: "Convidar",
+        navWallet: "Carteira",
+        bonusTitle: "New year 2027 1000 poin",
+        bonusDesc: "Abra o link da missão, aguarde ao menos 10s, volte e resgate <strong>+1.000 pontos</strong> (a cada 24h).",
+        bonusOpenBtn: "Abrir Link",
+        bonusClaimBtn: "Resgatar +1.000",
+        bonusClaimedMsg: "+1.000 pontos resgatados!",
+        miningTitle: "🎄 Mineração Auto ($10.00)",
+        startMiningBtn: "Iniciar",
+        claimMiningBtn: "Resgatar Saldo",
+        dailyTitle: "🎅 Check-in Diário",
+        boxTitle: "🎁 Caixa Surpresa",
+        wheelTitle: "❄️ Roleta",
+        inviteTitle: "🎄 Convidar Amigos",
+        walletTitle: "✨ Carteira TON",
+        submitWdBtn: "Sacar",
+        wdHistoryTitle: "Histórico de Saques",
+        wdPendingStatus: "Pendente",
+        adLoading: "Carregando..."
+      },
+      ur: {
+        ...BASE_EN,
+        locale: "ur-PK",
+        langLabel: "🌐 زبان",
+        playerLabel: "کھلاڑی",
+        pointsPrefix: "پوائنٹس",
+        navGame: "گیم",
+        navMining: "مائننگ",
+        navDaily: "روزانہ",
+        navInvite: "دعوت",
+        navWallet: "والیٹ",
+        bonusTitle: "New year 2027 1000 poin",
+        bonusDesc: "لنک کھولیں، کم از کم 10s مشن مکمل کریں، واپس آئیں اور <strong>+1,000 پوائنٹس</strong> لیں (ہر 24 گھنٹے میں)۔",
+        bonusOpenBtn: "لنک کھولیں",
+        bonusClaimBtn: "Claim +1,000",
+        bonusClaimedMsg: "+1,000 پوائنٹس مل گئے!",
+        miningTitle: "🎄 آٹو مائننگ ($10.00)",
+        startMiningBtn: "شروع کریں",
+        claimMiningBtn: "بیلنس میں لیں",
+        dailyTitle: "🎅 روزانہ چیک ان",
+        boxTitle: "🎁 گفٹ باکس",
+        wheelTitle: "❄️ لکی رول",
+        inviteTitle: "🎄 دوستوں کو بلائیں",
+        walletTitle: "✨ TON والیٹ",
+        submitWdBtn: "نکالیں",
+        wdHistoryTitle: "ہسٹری",
+        wdPendingStatus: "زیر التواء",
+        adLoading: "لوڈ ہو رہا ہے..."
       }
     };
 
@@ -1779,7 +1920,9 @@
       const savedLang = localStorage.getItem("daily_reward_game_lang");
       if (savedLang && I18N[savedLang]) return savedLang;
       const tgLang = (tgUser && tgUser.language_code ? tgUser.language_code : navigator.language || "en").toLowerCase();
-      if (tgLang.startsWith("id")) return "id";
+      for (const code of Object.keys(I18N)) {
+        if (tgLang.startsWith(code)) return code;
+      }
       return "en";
     }
 
@@ -1789,6 +1932,7 @@
     }
 
     const STORAGE_KEY = `daily_reward_game_state_${playerId}`;
+    const BACKUP_KEY = `daily_reward_game_state_backup`;
 
     const defaultState = {
       cycleClicks: 0,
@@ -1804,6 +1948,8 @@
       miningElapsedMs: 0,
       usd10BoxAds: 0,
       bonusOpenedAt: 0,
+      bonusLeftAt: 0,
+      bonusAwayMs: 0,
       bonusLastClaimAt: 0,
       streakIndex: 0,
       lastClaimAt: 0,
@@ -1838,7 +1984,8 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) raw = localStorage.getItem(BACKUP_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
         const fallbackTon = parsed.walletAddress || (parsed.destinations && parsed.destinations.ton) || "";
         return {
@@ -1854,6 +2001,8 @@
           miningElapsedMs: Math.max(0, Math.min(MINING_DURATION_MS, Number(parsed.miningElapsedMs) || 0)),
           usd10BoxAds: Math.max(0, Math.min(USD10_TOTAL_ADS, Math.floor(Number(parsed.usd10BoxAds) || 0))),
           bonusOpenedAt: Number(parsed.bonusOpenedAt) || 0,
+          bonusLeftAt: Number(parsed.bonusLeftAt) || 0,
+          bonusAwayMs: Number(parsed.bonusAwayMs) || 0,
           bonusLastClaimAt: Number(parsed.bonusLastClaimAt) || 0,
           invitedCount: Math.max(0, Math.floor(Number(parsed.invitedCount) || 0)),
           boxesUsedToday: Math.max(0, Math.floor(Number(parsed.boxesUsedToday) || 0)),
@@ -1883,6 +2032,41 @@
       if (!state.bonusLastClaimAt) return 0;
       return Math.max(0, BONUS_MISSION_COOLDOWN_MS - (now - state.bonusLastClaimAt));
     }
+
+    function getBonusAwayRemainingMs(now = Date.now()) {
+      if (!state.bonusOpenedAt) return BONUS_MISSION_MIN_AWAY_MS;
+      let away = Math.max(0, Number(state.bonusAwayMs) || 0);
+      if (state.bonusLeftAt > 0) away += Math.max(0, now - state.bonusLeftAt);
+      return Math.max(0, BONUS_MISSION_MIN_AWAY_MS - away);
+    }
+
+    function recordBonusLeftApp() {
+      if (state.bonusOpenedAt > 0 && !state.bonusLeftAt) {
+        state.bonusLeftAt = Date.now();
+        saveState();
+      }
+    }
+
+    function recordBonusReturnedApp() {
+      if (state.bonusOpenedAt > 0 && state.bonusLeftAt > 0) {
+        state.bonusAwayMs = (Number(state.bonusAwayMs) || 0) + Math.max(0, Date.now() - state.bonusLeftAt);
+        state.bonusLeftAt = 0;
+        saveState();
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) recordBonusLeftApp();
+      else {
+        recordBonusReturnedApp();
+        renderBonusMissionUI();
+      }
+    });
+    window.addEventListener("blur", recordBonusLeftApp);
+    window.addEventListener("focus", () => {
+      recordBonusReturnedApp();
+      renderBonusMissionUI();
+    });
 
     function getUsd10BoxProgressPct(adsCount = state.usd10BoxAds) {
       const ads = Math.max(0, Math.min(USD10_TOTAL_ADS, Math.floor(Number(adsCount) || 0)));
@@ -2009,7 +2193,11 @@
     }
 
     function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      try {
+        const serialized = JSON.stringify(state);
+        localStorage.setItem(STORAGE_KEY, serialized);
+        localStorage.setItem(BACKUP_KEY, serialized);
+      } catch (e) {}
     }
 
     function hasBackendConfigured() {
@@ -2080,6 +2268,8 @@
     const playerNameEl = document.getElementById("playerName");
     const totalPointsBadgeEl = document.getElementById("totalPointsBadge");
 
+    const bonusTitleTextEl = document.getElementById("bonusTitleText");
+    const bonusDescTextEl = document.getElementById("bonusDescText");
     const bonusMissionPillEl = document.getElementById("bonusMissionPill");
     const openBonusLinkBtn = document.getElementById("openBonusLinkBtn");
     const claimBonusMissionBtn = document.getElementById("claimBonusMissionBtn");
@@ -2240,28 +2430,45 @@
     }
 
     function renderBonusMissionUI(now = Date.now()) {
+      const tr = t();
+      bonusTitleTextEl.textContent = tr.bonusTitle;
+      bonusDescTextEl.innerHTML = tr.bonusDesc;
+      openBonusLinkBtn.textContent = tr.bonusOpenBtn;
+
       const remaining = getBonusCooldownRemaining(now);
       if (remaining > 0) {
         const dur = formatDuration(remaining);
         bonusMissionPillEl.textContent = dur;
         openBonusLinkBtn.disabled = true;
         claimBonusMissionBtn.disabled = true;
-        claimBonusMissionBtn.textContent = `Claim in ${dur}`;
+        claimBonusMissionBtn.textContent = dur;
         return;
       }
-      bonusMissionPillEl.textContent = "Ready";
+
       openBonusLinkBtn.disabled = false;
+      const awayRem = getBonusAwayRemainingMs(now);
+      if (!state.bonusOpenedAt || awayRem > 0) {
+        bonusMissionPillEl.textContent = tr.bonusNeedTask;
+        claimBonusMissionBtn.disabled = true;
+        claimBonusMissionBtn.textContent = tr.bonusClaimBtn;
+        return;
+      }
+
+      bonusMissionPillEl.textContent = tr.bonusReady;
       claimBonusMissionBtn.disabled = false;
-      claimBonusMissionBtn.textContent = "Claim +1,000 Pts";
+      claimBonusMissionBtn.textContent = tr.bonusClaimBtn;
     }
 
     openBonusLinkBtn.addEventListener("click", () => {
+      const tr = t();
       state.bonusOpenedAt = Date.now();
+      state.bonusLeftAt = Date.now();
+      state.bonusAwayMs = 0;
       saveState();
       bonusMissionStatusEl.classList.remove("err");
-      bonusMissionStatusEl.textContent = "Opened. Come back to Mini App and tap Claim +1,000 Pts.";
+      bonusMissionStatusEl.textContent = tr.bonusOpenedMsg;
+      renderBonusMissionUI();
 
-      // Open in external browser/tab so returning lands directly back in Mini App
       if (tg && typeof tg.openLink === "function") {
         tg.openLink(BONUS_MISSION_URL, { try_instant_view: false });
       } else {
@@ -2270,24 +2477,37 @@
     });
 
     claimBonusMissionBtn.addEventListener("click", () => {
+      const tr = t();
       const now = Date.now();
+      recordBonusReturnedApp();
+
       if (getBonusCooldownRemaining(now) > 0) {
         bonusMissionStatusEl.classList.add("err");
-        bonusMissionStatusEl.textContent = "Already claimed. Available again after 24h.";
+        bonusMissionStatusEl.textContent = tr.bonusCooldownMsg;
         renderBonusMissionUI(now);
         return;
       }
-      if (!state.bonusOpenedAt || (now - state.bonusOpenedAt) < 1500) {
+      if (!state.bonusOpenedAt) {
         bonusMissionStatusEl.classList.add("err");
-        bonusMissionStatusEl.textContent = "Open the link first, then return here to claim.";
+        bonusMissionStatusEl.textContent = tr.bonusNeedOpenErr;
+        renderBonusMissionUI(now);
+        return;
+      }
+      const awayRem = getBonusAwayRemainingMs(now);
+      if (awayRem > 0) {
+        bonusMissionStatusEl.classList.add("err");
+        bonusMissionStatusEl.textContent = tr.bonusNeedTimeErr(Math.ceil(awayRem / 1000));
+        renderBonusMissionUI(now);
         return;
       }
 
       state.bonusLastClaimAt = now;
       state.bonusOpenedAt = 0;
+      state.bonusLeftAt = 0;
+      state.bonusAwayMs = 0;
       state.points = roundPts(state.points + BONUS_MISSION_REWARD);
       bonusMissionStatusEl.classList.remove("err");
-      bonusMissionStatusEl.textContent = "Claimed +1,000 Points!";
+      bonusMissionStatusEl.textContent = tr.bonusClaimedMsg;
       renderAll();
       syncWithBackend({ earnedPoints: BONUS_MISSION_REWARD, adDelta: 0 });
     });
